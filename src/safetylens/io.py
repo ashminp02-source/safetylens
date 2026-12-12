@@ -5,12 +5,15 @@ publishes them. Exact field names are confirmed in Phase 3, not assumed here.
 """
 from __future__ import annotations
 
+import io
 import re
+import zipfile
 from pathlib import Path
 
 import pandas as pd
 
-READABLE = {".csv", ".xlsx", ".xls"}
+READABLE = {".csv", ".xlsx", ".xls", ".zip"}
+TABLE_SUFFIXES = {".csv", ".xlsx", ".xls"}
 
 
 def normalise_column(name: str) -> str:
@@ -20,23 +23,46 @@ def normalise_column(name: str) -> str:
     return re.sub(r"_+", "_", name).strip("_").lower()
 
 
-def read_table(path: Path) -> pd.DataFrame:
-    """Read one CSV/Excel file, trying common encodings for CSVs."""
-    path = Path(path)
-    if path.suffix.lower() in {".xlsx", ".xls"}:
-        df = pd.read_excel(path)
-    else:
-        last_err = None
-        for enc in ("utf-8", "utf-8-sig", "latin-1"):
-            try:
-                df = pd.read_csv(path, encoding=enc, low_memory=False)
-                break
-            except UnicodeDecodeError as err:
-                last_err = err
-        else:
-            raise last_err  # type: ignore[misc]
+def _read_csv_bytes(raw: bytes | Path) -> pd.DataFrame:
+    """Read CSV from a path or bytes, trying common encodings."""
+    last_err = None
+    for enc in ("utf-8", "utf-8-sig", "latin-1"):
+        try:
+            src = io.BytesIO(raw) if isinstance(raw, bytes) else raw
+            return pd.read_csv(src, encoding=enc, low_memory=False)
+        except UnicodeDecodeError as err:
+            last_err = err
+    raise last_err  # type: ignore[misc]
+
+
+def _finish(df: pd.DataFrame) -> pd.DataFrame:
     df.columns = [normalise_column(c) for c in df.columns]
     return df
+
+
+def read_table(path: Path) -> pd.DataFrame:
+    """Read one CSV/Excel file."""
+    path = Path(path)
+    if path.suffix.lower() in {".xlsx", ".xls"}:
+        return _finish(pd.read_excel(path))
+    return _finish(_read_csv_bytes(path))
+
+
+def read_zip(path: Path) -> list[tuple[str, pd.DataFrame]]:
+    """Read every CSV/Excel file inside a .zip (no need to extract it first)."""
+    out = []
+    with zipfile.ZipFile(path) as zf:
+        for member in zf.namelist():
+            suffix = Path(member).suffix.lower()
+            if member.startswith("__MACOSX") or suffix not in TABLE_SUFFIXES:
+                continue
+            raw = zf.read(member)
+            if suffix == ".csv":
+                df = _read_csv_bytes(raw)
+            else:
+                df = pd.read_excel(io.BytesIO(raw))
+            out.append((f"{Path(path).name}/{member}", _finish(df)))
+    return out
 
 
 def list_files(folder: Path) -> list[Path]:
@@ -53,9 +79,12 @@ def load_source(folder: Path) -> pd.DataFrame:
         raise FileNotFoundError(f"No CSV/Excel files found in {folder}")
     frames = []
     for f in files:
-        df = read_table(f)
-        df["_source_file"] = f.name
-        frames.append(df)
+        tables = read_zip(f) if f.suffix.lower() == ".zip" else [(f.name, read_table(f))]
+        for name, df in tables:
+            df["_source_file"] = name
+            frames.append(df)
+    if not frames:
+        raise FileNotFoundError(f"No CSV/Excel tables found in {folder} (including inside zips)")
     return pd.concat(frames, ignore_index=True, sort=False)
 
 

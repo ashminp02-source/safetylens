@@ -1,7 +1,7 @@
 """Phase 3 check: load each downloaded OSHA source and print a profile.
 
 Usage:  python scripts/inspect_data.py
-Writes a profile CSV per source to reports/ and caches a Parquet copy in data/processed/.
+Reads CSV, Excel and .zip files (no need to extract). Writes a profile CSV per source to reports/ and caches a Parquet copy in data/processed/.
 """
 import sys
 from pathlib import Path
@@ -18,6 +18,7 @@ pd.set_option("display.width", 160, "display.max_rows", 200, "display.max_colwid
 for name, folder in SOURCES.items():
     print("=" * 80)
     print(f"{name}  ({folder})")
+    print("  loading... (large files can take a minute)", flush=True)
     try:
         df = load_source(folder)
     except FileNotFoundError as err:
