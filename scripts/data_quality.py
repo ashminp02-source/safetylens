@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import pandas as pd  # noqa: E402
 import pyarrow.parquet as pq  # noqa: E402
 
+from safetylens.io import parse_dates  # noqa: E402
 from safetylens.oiics import EVENT_DIVISIONS, code_str, sector_of, truncate  # noqa: E402
 from safetylens.paths import DATA_PROCESSED, REPORTS  # noqa: E402
 
@@ -61,7 +62,7 @@ sir = load("sir", ["id", "upa", "event_date", "state", "primary_naics", "hospita
                    "source", "nature", "part_of_body", "federal_state"])
 if sir is not None:
     n = len(sir)
-    dates = pd.to_datetime(sir["event_date"], format="%m/%d/%Y", errors="coerce")
+    dates = parse_dates(sir["event_date"])
     out(f"- Records: {n:,}")
     out(f"- Date range: {dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}; unparseable dates: {dates.isna().sum():,}")
     out(f"- Duplicate `id`: {pct(int(sir['id'].duplicated().sum()), n)}; duplicate `upa`: {pct(int(sir['upa'].duplicated().sum()), n)}")
@@ -92,7 +93,7 @@ if sir is not None:
     out()
 
     out("### Records by target sector (NAICS)")
-    sec = sector_of(sir["primary_naics"])
+    sec = sector_of(sir["primary_naics"]).rename("sector")
     vc3 = sec.value_counts()
     table(pd.DataFrame({"records": vc3, "share_%": (100 * vc3 / n).round(1)}))
     out("### Event division by sector (row %)")
@@ -138,8 +139,12 @@ if case is not None:
     if "year_of_filing" in case:
         year = year.fillna(case["year_of_filing"])
     out(f"- Case rows: {n:,}; filing year (two column names merged): {year.value_counts(dropna=False).to_dict()}")
-    d = pd.to_datetime(case["date_of_incident"], format="%m/%d/%Y", errors="coerce")
+    d = parse_dates(case["date_of_incident"])
     out(f"- Incident dates: {d.min():%Y-%m-%d} to {d.max():%Y-%m-%d}; unparseable: {d.isna().sum():,}")
+    if d.isna().any():
+        out(f"  - examples of unparsed values: {case.loc[d.isna(), 'date_of_incident'].dropna().astype(str).unique()[:8].tolist()}")
+    out(f"  - examples of raw values by filing year: "
+        f"{case.assign(_y=year).groupby('_y')['date_of_incident'].first().astype(str).to_dict()}")
     dup = case.duplicated(["establishment_id", "case_number", "date_of_incident"]).sum()
     out(f"- Duplicate establishment × case number × date: {pct(int(dup), n)}")
     out(f"- incident_outcome codes: {case['incident_outcome'].value_counts().sort_index().to_dict()} "

@@ -102,3 +102,23 @@ def profile(df: pd.DataFrame) -> pd.DataFrame:
             "example": str(non_null.iloc[0])[:60] if len(non_null) else "",
         })
     return pd.DataFrame(rows)
+
+
+DATE_FORMATS = ("%m/%d/%Y", "%Y-%m-%d", "%m/%d/%y", "%d%b%Y", "%d%b%y", "%Y/%m/%d", "%Y%m%d",
+                "%m/%d/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%d%b%y:%H:%M:%S", "%d%b%Y:%H:%M:%S")
+
+
+def parse_dates(series: pd.Series) -> pd.Series:
+    """Parse dates written in different formats across OSHA files.
+
+    Each format is tried only on values still unparsed, so mixed files work.
+    Values matching none of the formats stay NaT (count them, don't guess).
+    """
+    s = series.astype("string").str.strip()
+    out = pd.Series(pd.NaT, index=s.index, dtype="datetime64[ns]")
+    for fmt in DATE_FORMATS:
+        todo = out.isna() & s.notna()
+        if not todo.any():
+            break
+        out.loc[todo] = pd.to_datetime(s[todo], format=fmt, errors="coerce")
+    return out

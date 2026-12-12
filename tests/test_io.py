@@ -27,3 +27,11 @@ def test_reads_csv_inside_zip(tmp_path):
     df = load_source(tmp_path)
     assert df.loc[0, "incident_description"] == "Hand caught in press"
     assert df.loc[0, "_source_file"] == "data.zip/inner/cases.csv"
+
+
+def test_parse_dates_mixed_formats():
+    import pandas as pd
+    from safetylens.io import parse_dates
+    d = parse_dates(pd.Series(["01/12/2023", "2024-03-05", "05MAR2024", None, "garbage"]))
+    assert d.dt.strftime("%Y-%m-%d").tolist()[:3] == ["2023-01-12", "2024-03-05", "2024-03-05"]
+    assert d.isna().tolist()[3:] == [True, True]
