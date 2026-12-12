@@ -8,6 +8,14 @@ import pandas as pd
 from safetylens.io import parse_dates
 from safetylens.oiics import EVENT_DIVISIONS, sector_of, truncate
 
+# OIICS event major group 13 = animal and insect related incidents (division 1 before 2024).
+# From 2024 OSHA codes these narratives in division 6 (codes 621x, 653) – confirmed in
+# reports/animal_narratives_by_year.csv (division-1 animal narratives: 71 in 2023 -> 4 in 2024).
+ANIMAL_MAJOR_GROUP = "13"
+HARMONISED_DIVISION = "6"
+ANIMAL_TEXT = (r"\b(?:bit|bitten|bite|bites|stung|sting|dog|dogs|snake|rattlesnake|bee|bees|wasp|"
+               r"hornet|spider|horse|cow|bull|cat)\b")
+
 # Time-based split fixed in Phase 2 (docs/phase2_problem_statement.md §5).
 TRAIN_END_YEAR = 2022
 VAL_YEAR = 2023
@@ -53,9 +61,17 @@ def prepare_sir(sir: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
     df["label"] = df["event_div"].astype(str)
     df["label_name"] = df["label"].map(EVENT_DIVISIONS)
+    # Harmonised label: old animal/insect codes moved to the 2024+ convention (division 6).
+    animal = df["event_mg"] == ANIMAL_MAJOR_GROUP
+    df["label_h"] = df["label"].where(~animal, HARMONISED_DIVISION)
+    df["animal_code"] = animal
+    df["animal_text"] = df["text"].str.contains(ANIMAL_TEXT, case=False, regex=True).fillna(False)
+    log["harmonised_animal_codes"] = int(animal.sum())
+    for y, n in df.loc[animal, "year"].value_counts().sort_index().items():
+        log[f"animal_major_group_13_in_{int(y)}"] = int(n)
     log["final_records"] = len(df)
     for split, n in df["split"].value_counts().items():
         log[f"split_{split}"] = int(n)
     cols = ["upa", "date", "year", "sector", "primary_naics", "text", "event", "event_div",
-            "event_mg", "label", "label_name", "hospitalized", "amputation", "split"]
+            "event_mg", "label", "label_name", "label_h", "animal_code", "animal_text", "hospitalized", "amputation", "split"]
     return df[[c for c in cols if c in df.columns]].reset_index(drop=True), log

@@ -35,3 +35,13 @@ def test_metrics():
     assert macro_f1(["a", "b"], ["a", "b"]) == 1.0
     proba = np.array([[0.9, 0.1], [0.2, 0.8]])
     assert expected_calibration_error(["a", "b"], proba, ["a", "b"]) < 0.2
+
+
+def test_harmonised_animal_label():
+    sir = _sir()
+    sir.loc[0, "event"] = 1311
+    sir.loc[0, "final_narrative"] = "Employee was bitten by a dog."
+    clean, log = prepare_sir(sir)
+    row = clean[clean["upa"] == 1].iloc[0]
+    assert row["label"] == "1" and row["label_h"] == "6" and row["animal_text"]
+    assert log["harmonised_animal_codes"] == 1

@@ -5,11 +5,15 @@ Models (all CPU):
   2. keyword rules            – what a safety officer could write by hand
   3. TF-IDF + logistic regression (C tuned on the 2023 validation year)
 
-Usage: python scripts/train_baseline.py
-Writes reports/baseline_metrics.json, reports/baseline_report.md,
-       reports/figures/cm_tfidf_lr.png, reports/baseline_errors_sample.csv,
-       models/tfidf_lr_event_div.joblib
+Usage:
+  python scripts/train_baseline.py                       # Phase 6 baseline (original OSHA labels)
+  python scripts/train_baseline.py --label label_h --c-grid 2 8 32 64 --tag harmonised
+      # Phase 7: animal codes harmonised to the 2024+ convention, wider C search
+Writes reports/baseline{_tag}_metrics.json, reports/baseline{_tag}_report.md,
+       reports/figures/cm_tfidf_lr{_tag}.png, reports/baseline{_tag}_errors_sample.csv,
+       models/tfidf_lr_event_div{_tag}.joblib
 """
+import argparse
 import json
 import re
 import sys
@@ -33,7 +37,19 @@ from safetylens.evaluate import evaluate, expected_calibration_error, macro_f1  
 from safetylens.oiics import EVENT_DIVISIONS  # noqa: E402
 from safetylens.paths import DATA_PROCESSED, MODELS, REPORTS  # noqa: E402
 
+ap = argparse.ArgumentParser()
+ap.add_argument("--label", default="label", choices=["label", "label_h"],
+                help="label = original OSHA division; label_h = animal codes harmonised to 2024+ convention")
+ap.add_argument("--c-grid", type=float, nargs="+", default=[0.5, 2.0, 8.0])
+ap.add_argument("--class-weight", default="balanced", choices=["balanced", "none"])
+ap.add_argument("--tag", default="", help="suffix for output files, e.g. harmonised")
+args = ap.parse_args()
+sfx = f"_{args.tag}" if args.tag else ""
+
 df = pd.read_parquet(DATA_PROCESSED / "sir_clean.parquet")
+if args.label not in df:
+    sys.exit(f"Column {args.label} missing – rerun scripts/prepare_data.py first.")
+df["label"] = df[args.label]
 train, val, test = (df[df["split"] == s] for s in ("train", "val", "test"))
 labels = sorted(df["label"].unique())
 names = {k: v for k, v in EVENT_DIVISIONS.items() if k in labels}
@@ -73,10 +89,10 @@ predictions["keyword_rules"] = rule_predict(test["text"])
 
 # 3. TF-IDF + logistic regression, C chosen on validation macro-F1
 best = None
-for C in (0.5, 2.0, 8.0):
+for C in args.c_grid:
     pipe = Pipeline([
         ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=3, max_df=0.9, sublinear_tf=True, max_features=300_000)),
-        ("clf", LogisticRegression(C=C, max_iter=2000, class_weight="balanced")),
+        ("clf", LogisticRegression(C=C, max_iter=2000, class_weight=None if args.class_weight == "none" else "balanced")),
     ])
     t0 = time.time()
     pipe.fit(train["text"], train["label"])
@@ -85,7 +101,8 @@ for C in (0.5, 2.0, 8.0):
     if best is None or f1 > best[1]:
         best = (C, f1, pipe)
 C, val_f1, model = best
-print(f"Selected C={C} (validation macro-F1 {val_f1:.4f}); refit not needed – evaluated on untouched test set.")
+edge = " (edge of grid – consider widening)" if C in (min(args.c_grid), max(args.c_grid)) and len(args.c_grid) > 1 else ""
+print(f"Selected C={C}{edge} (validation macro-F1 {val_f1:.4f}); evaluated once on the untouched test set.")
 t0 = time.time()
 proba = model.predict_proba(test["text"])
 infer_ms = 1000 * (time.time() - t0) / len(test)
@@ -108,6 +125,12 @@ abstain = [{"threshold": t, "auto_coded_%": round(100 * (conf >= t).mean(), 1),
            for t in (0.0, 0.5, 0.7, 0.8, 0.9)]
 results["tfidf_logreg"]["abstention"] = abstain
 
+# Slice: test records whose narrative does not mention animals/insects (unaffected by the 2024 coding change)
+if "animal_text" in test:
+    m = ~test["animal_text"].to_numpy()
+    results["tfidf_logreg"]["macro_f1_excl_animal_codes"] = macro_f1(test["label"].to_numpy()[m], predictions["tfidf_logreg"][m])
+    results["tfidf_logreg"]["n_excl_animal_codes"] = int(m.sum())
+
 # Per-sector macro-F1 for the TF-IDF model
 sector_rows = []
 for sec, g in test.assign(pred=predictions["tfidf_logreg"]).groupby("sector"):
@@ -123,7 +146,7 @@ top_words = {names.get(c, c): vocab[np.argsort(clf.coef_[i])[::-1][:12]].tolist(
 # Save artefacts
 MODELS.mkdir(exist_ok=True)
 (REPORTS / "figures").mkdir(parents=True, exist_ok=True)
-joblib.dump(model, MODELS / "tfidf_lr_event_div.joblib")
+joblib.dump(model, MODELS / f"tfidf_lr_event_div{sfx}.joblib")
 
 cm = results["tfidf_logreg"]["confusion_matrix"]
 cm_norm = cm.div(cm.sum(axis=1), axis=0).fillna(0)
@@ -140,19 +163,19 @@ ax.set_ylabel("True (OSHA code)")
 ax.set_title("TF-IDF + LR – test set (2024–2025), row-normalised colour, counts shown")
 fig.colorbar(im, ax=ax, fraction=0.046)
 fig.tight_layout()
-fig.savefig(REPORTS / "figures" / "cm_tfidf_lr.png", dpi=150)
+fig.savefig(REPORTS / "figures" / f"cm_tfidf_lr{sfx}.png", dpi=150)
 
 errors = test.assign(pred=predictions["tfidf_logreg"], confidence=conf)[~correct]
 errors = errors.assign(true_name=errors["label"].map(names), pred_name=errors["pred"].map(names))
 errors.sample(min(200, len(errors)), random_state=0)[
-    ["upa", "sector", "true_name", "pred_name", "confidence", "text"]].to_csv(REPORTS / "baseline_errors_sample.csv", index=False)
+    ["upa", "sector", "true_name", "pred_name", "confidence", "text"]].to_csv(REPORTS / f"baseline{sfx}_errors_sample.csv", index=False)
 
 serialisable = {m: {k: v for k, v in r.items() if k != "confusion_matrix"} for m, r in results.items()}
 serialisable["top_words"] = top_words
-(REPORTS / "baseline_metrics.json").write_text(json.dumps(serialisable, indent=2))
+(REPORTS / f"baseline{sfx}_metrics.json").write_text(json.dumps(serialisable, indent=2))
 
 # Markdown report
-lines = ["# Phase 6 – Baseline results (OIICS event division)", "",
+lines = [f"# TF-IDF baselines – labels: {args.label}, C grid: {args.c_grid}, class weight: {args.class_weight}", "",
          f"Test set: SIR reports dated 2024–2025, n = {len(test):,}. Train: ≤ 2022 (n = {len(train):,}); "
          f"validation: 2023 (n = {len(val):,}).", "",
          "| Model | Macro-F1 (95% CI) | Weighted-F1 | Accuracy |", "|---|---|---|---|"]
@@ -161,7 +184,9 @@ for m, r in results.items():
     lines.append(f"| {m} | {r['macro_f1']:.3f} ({lo:.3f}–{hi:.3f}) | {r['weighted_f1']:.3f} | {r['accuracy']:.3f} |")
 r = results["tfidf_logreg"]
 lines += ["", f"TF-IDF + LR: C = {C}, expected calibration error = {r['ece']:.3f}, "
-          f"inference = {infer_ms:.3f} ms/report (CPU).", "", "## Per-class (TF-IDF + LR)", "",
+          f"inference = {infer_ms:.3f} ms/report (CPU). Validation macro-F1 {val_f1:.3f}.",
+          f"Macro-F1 on test records whose narrative does not mention animals/insects: {r.get('macro_f1_excl_animal_codes', float('nan')):.3f} "
+          f"(n = {r.get('n_excl_animal_codes', 0):,}).", "", "## Per-class (TF-IDF + LR)", "",
           "| Class | Precision | Recall | F1 | Support |", "|---|---|---|---|---|"]
 for cls, v in r["per_class"].items():
     lines.append(f"| {cls} | {v['precision']:.3f} | {v['recall']:.3f} | {v['f1-score']:.3f} | {int(v['support'])} |")
@@ -172,9 +197,8 @@ lines += ["", "## Per sector", "", "| Sector | n | Macro-F1 | Accuracy |", "|---
 lines += [f"| {s['sector']} | {s['n']} | {s['macro_f1']:.3f} | {s['accuracy']:.3f} |" for s in sector_rows]
 lines += ["", "## Top words per class (TF-IDF + LR)", ""]
 lines += [f"- **{c}**: {', '.join(w)}" for c, w in top_words.items()]
-lines += ["", "![confusion matrix](figures/cm_tfidf_lr.png)", "",
-          "Error sample for manual review: `reports/baseline_errors_sample.csv`."]
-(REPORTS / "baseline_report.md").write_text("\n".join(lines), encoding="utf-8")
+lines += ["", f"![confusion matrix](figures/cm_tfidf_lr{sfx}.png)", "",
+          f"Error sample for manual review: `reports/baseline{sfx}_errors_sample.csv`."]
+(REPORTS / f"baseline{sfx}_report.md").write_text("\n".join(lines), encoding="utf-8")
 print("\n".join(lines[:12]))
-print("\nSaved: reports/baseline_report.md, reports/baseline_metrics.json, reports/figures/cm_tfidf_lr.png,"
-      " reports/baseline_errors_sample.csv, models/tfidf_lr_event_div.joblib")
+print(f"\nSaved: reports/baseline{sfx}_report.md (+ metrics JSON, confusion matrix, error sample, model)")

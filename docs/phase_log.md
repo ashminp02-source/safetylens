@@ -38,10 +38,20 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   At confidence ≥ 0.9: 79.5% auto-coded at 97.4% accuracy.
 - Weakest class: Violence/persons/animals – precision 0.451, recall 0.937 (239 Contact cases predicted
   as Violence). Error sample shows dog/snake/cat bites and bee stings in 2024–25 coded by OSHA as
-  Contact → hypothesis: OIICS coding convention change. To verify with `error_analysis.py`.
+  Contact.
+- [x] CONFIRMED coding change (`error_analysis.py`): narratives mentioning bites/stings/animals coded
+  Violence: 80–109/yr 2015–22, 71 in 2023, **4 in 2024, 3 in 2025**; coded Contact: 43 (2023) →
+  122 (2024) → 158 (2025). Top codes 1311/1313 (div. 1) through 2023 → 6213/6212/6211/653 (div. 6)
+  from 2024. Violence share 2.5% (2023) → 1.3% (2024–25).
 - C = 8 was the largest value tried → widen grid in Phase 7 (selection on validation only).
 - [ ] `python scripts/error_analysis.py` → reports/error_review.csv reviewed (90 rows, verdicts A–D)
-## Phase 7 – Improvement & validation: PENDING
+## Phase 7 – Improvement & validation: IN PROGRESS
+- Label harmonisation (decided from the year-by-year code evidence above, not from test scores):
+  OIICS major group 13 (animal/insect) → division 6 for all years = `label_h`. Original-label results
+  stay reported alongside. Hyper-parameters still chosen on 2023 validation only.
+- [ ] `train_baseline.py --label label_h --c-grid 2 8 32 64 --tag harmonised`
+- [ ] Class-weight ablation (`--class-weight none`)
+- [ ] DistilBERT fine-tune (GPU) vs best TF-IDF
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
