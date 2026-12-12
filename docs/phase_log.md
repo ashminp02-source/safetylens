@@ -24,9 +24,23 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
 - Compiled packages installed via conda because Windows Smart App Control blocked pip-built DLLs
 - pytest: 2 passed; Streamlit dashboard opens at localhost:8501
 ## Phase 6 – Baseline models: IN PROGRESS
-- [ ] `python scripts/prepare_data.py` – exclusion log in reports/prepare_log.json
-- [ ] `python scripts/train_baseline.py` – results in reports/baseline_report.md (paste headline table here)
-- [ ] Manual review of 50 rows of reports/baseline_errors_sample.csv – error categories noted
+- [x] `prepare_data.py`: 106,827 raw → 105,995 (832 nonclassifiable excluded); train ≤2022 78,575 |
+      val 2023 8,887 | test 2024–25 18,533; 91 records in duplicate-narrative groups kept within one split.
+- [x] `train_baseline.py` (test set 2024–25, n = 18,533):
+
+| Model | Macro-F1 (95% CI) | Weighted-F1 | Accuracy |
+|---|---|---|---|
+| Majority class | 0.088 (0.088–0.089) | 0.278 | 0.449 |
+| Keyword rules | 0.570 (0.556–0.583) | 0.711 | 0.703 |
+| TF-IDF + LR (C = 8, chosen on 2023) | 0.860 (0.850–0.869) | 0.930 | 0.928 |
+
+  ECE 0.013; 0.062 ms/report on CPU; validation macro-F1 0.917 vs test 0.860 (temporal drift).
+  At confidence ≥ 0.9: 79.5% auto-coded at 97.4% accuracy.
+- Weakest class: Violence/persons/animals – precision 0.451, recall 0.937 (239 Contact cases predicted
+  as Violence). Error sample shows dog/snake/cat bites and bee stings in 2024–25 coded by OSHA as
+  Contact → hypothesis: OIICS coding convention change. To verify with `error_analysis.py`.
+- C = 8 was the largest value tried → widen grid in Phase 7 (selection on validation only).
+- [ ] `python scripts/error_analysis.py` → reports/error_review.csv reviewed (90 rows, verdicts A–D)
 ## Phase 7 – Improvement & validation: PENDING
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
