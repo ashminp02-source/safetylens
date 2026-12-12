@@ -1,0 +1,163 @@
+{
+  "summary": {
+    "TF-IDF + LR": {
+      "macro_f1": 0.8942957760889817,
+      "accuracy": 0.9390816381589597
+    },
+    "DistilBERT": {
+      "macro_f1": 0.919943826329807,
+      "accuracy": 0.9546754438029461
+    }
+  },
+  "paired_bootstrap": {
+    "delta_macro_f1": 0.025648050240825282,
+    "ci95": [
+      0.018777000218869806,
+      0.03242278544498487
+    ],
+    "share_of_resamples_bert_better": 1.0
+  },
+  "mcnemar": {
+    "tfidf_right_bert_wrong": 240,
+    "bert_right_tfidf_wrong": 529,
+    "both_wrong": 600,
+    "both_right": 17164,
+    "p_value": 7.578074152810519e-26
+  },
+  "confusion_pairs": [
+    {
+      "true": "Contact",
+      "predicted": "Transportation",
+      "tfidf": 214,
+      "bert": 133
+    },
+    {
+      "true": "Transportation",
+      "predicted": "Contact",
+      "tfidf": 176,
+      "bert": 182
+    },
+    {
+      "true": "Contact",
+      "predicted": "Falls",
+      "tfidf": 145,
+      "bert": 108
+    },
+    {
+      "true": "Falls",
+      "predicted": "Contact",
+      "tfidf": 113,
+      "bert": 70
+    },
+    {
+      "true": "Transportation",
+      "predicted": "Falls",
+      "tfidf": 95,
+      "bert": 76
+    },
+    {
+      "true": "Falls",
+      "predicted": "Transportation",
+      "tfidf": 54,
+      "bert": 37
+    },
+    {
+      "true": "Contact",
+      "predicted": "Violence",
+      "tfidf": 48,
+      "bert": 41
+    },
+    {
+      "true": "Falls",
+      "predicted": "Exposure",
+      "tfidf": 41,
+      "bert": 11
+    },
+    {
+      "true": "Fires",
+      "predicted": "Exposure",
+      "tfidf": 26,
+      "bert": 13
+    },
+    {
+      "true": "Falls",
+      "predicted": "Overexertion",
+      "tfidf": 24,
+      "bert": 10
+    },
+    {
+      "true": "Overexertion",
+      "predicted": "Falls",
+      "tfidf": 24,
+      "bert": 22
+    },
+    {
+      "true": "Fires",
+      "predicted": "Contact",
+      "tfidf": 23,
+      "bert": 18
+    }
+  ],
+  "per_sector": [
+    {
+      "sector": "Other",
+      "n": 12728,
+      "tfidf": 0.8951,
+      "bert": 0.9204
+    },
+    {
+      "sector": "Construction",
+      "n": 3386,
+      "tfidf": 0.8458,
+      "bert": 0.8849
+    },
+    {
+      "sector": "Fabricated metal products",
+      "n": 871,
+      "tfidf": 0.8496,
+      "bert": 0.8606
+    },
+    {
+      "sector": "Primary metals (incl. steel)",
+      "n": 429,
+      "tfidf": 0.8853,
+      "bert": 0.891
+    },
+    {
+      "sector": "Warehousing & storage",
+      "n": 419,
+      "tfidf": 0.9522,
+      "bert": 0.9566
+    },
+    {
+      "sector": "Chemical manufacturing",
+      "n": 307,
+      "tfidf": 0.8986,
+      "bert": 0.9719
+    },
+    {
+      "sector": "Motor vehicles & parts",
+      "n": 237,
+      "tfidf": 0.9728,
+      "bert": 0.9739
+    },
+    {
+      "sector": "Cement & concrete products",
+      "n": 156,
+      "tfidf": 0.7485,
+      "bert": 0.7552
+    }
+  ],
+  "agreement": {
+    "agree_%": 95.6,
+    "accuracy_when_agree_%": 96.9,
+    "bert_accuracy_when_disagree_%": 64.5,
+    "tfidf_accuracy_when_disagree_%": 29.3,
+    "policy_equal_workload": {
+      "review_%": 4.4,
+      "agree_rule_auto_accuracy_%": 96.9,
+      "bert_confidence_rule_auto_accuracy_%": 97.2
+    }
+  },
+  "n_test": 18533
+}
