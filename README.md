@@ -16,14 +16,17 @@ occupational severe-injury records, with a vision-based PPE compliance module.
 | 4. PPE checker | Detect PPE / missing PPE in images and video | Ultralytics Construction-PPE, SH17 |
 
 ## Quick start
+Recommended (Windows / Anaconda – compiled packages come from conda, which avoids
+Smart App Control blocking pip-built DLLs):
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+conda env create -f environment.yml
+conda activate safetylens
 python scripts/check_env.py
+python -m pytest -q
 python scripts/inspect_data.py        # after placing data in data/raw/ (see data/README.md)
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 ```
+Without conda: `python -m venv .venv`, activate it, then `python -m pip install -r requirements.txt`.
 
 Deep-learning packages (PyTorch with CUDA, Ultralytics, Transformers) are installed
 separately – see `requirements-dl.txt`.

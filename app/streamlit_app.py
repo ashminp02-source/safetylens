@@ -1,4 +1,4 @@
-"""SafetyLens dashboard (skeleton). Run: streamlit run app/streamlit_app.py"""
+"""SafetyLens dashboard (skeleton). Run: python -m streamlit run app/streamlit_app.py"""
 import sys
 from pathlib import Path
 

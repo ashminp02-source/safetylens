@@ -1,0 +1,20 @@
+# Recommended setup on Windows (works with Smart App Control):
+#   conda env create -f environment.yml
+#   conda activate safetylens
+name: safetylens
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - scipy
+  - scikit-learn
+  - pyarrow
+  - matplotlib
+  - openpyxl
+  - pip
+  - pip:
+      - plotly>=5.18
+      - streamlit>=1.32
+      - pytest>=8.0
