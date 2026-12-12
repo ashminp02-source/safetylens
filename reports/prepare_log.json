@@ -1,0 +1,13 @@
+{
+  "raw_records": 106827,
+  "excluded_no_date": 0,
+  "excluded_empty_narrative": 0,
+  "excluded_no_event_code": 0,
+  "excluded_nonclassifiable_event": 832,
+  "excluded_unknown_division": 0,
+  "duplicate_narrative_groups": 91,
+  "final_records": 105995,
+  "split_train": 78575,
+  "split_test": 18533,
+  "split_val": 8887
+}

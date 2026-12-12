@@ -1,0 +1,30 @@
+column,dtype,pct_missing,n_unique,example
+id,int64,0.0,106822,2015010015
+upa,int64,0.0,106827,931176
+event_date,str,0.0,4016,1/1/2015
+employer,str,0.0,71947,FCI Otisville Federal Correctional Institution
+address1,str,0.0,90331,Two Mile Drive
+address2,str,91.2,8401,Platform Sabine 10
+city,str,0.0,8246,OTISVILLE
+state,str,0.0,56,NEW YORK
+zip,float64,0.0,14434,10963.0
+latitude,float64,0.1,2471,41.46
+longitude,float64,0.1,4835,-74.53
+primary_naics,str,0.0,1289,922140
+hospitalized,float64,0.0,7,1.0
+amputation,float64,0.0,3,0.0
+loss_of_eye,float64,0.0,2,0.0
+inspection,str,66.6,35556,1018519
+final_narrative,str,0.0,106761,Three correctional facility guards were escorting a restrain
+nature,int64,0.0,251,111
+nature_title,str,0.0,351,Fractures
+part_of_body,int64,0.0,205,513
+part_of_body_title,str,0.0,276,Lower leg(s)
+event,int64,0.0,477,1214
+event_title,str,0.0,655,"Injured by physical contact with person while restraining, s"
+source,int64,0.0,1493,5721
+source_title,str,0.0,1965,Co-worker
+secondary_source,float64,51.8,1309,5772.0
+secondary_source_title,str,51.8,1677,Inmate or detainee in custody
+federal_state,int64,0.0,2,1
+_source_file,str,0.0,1,January2015toDecember2025.zip/January2015toDecember2025.csv

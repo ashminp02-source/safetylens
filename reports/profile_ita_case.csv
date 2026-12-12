@@ -1,0 +1,52 @@
+column,dtype,pct_missing,n_unique,example
+id,int64,0.0,1579583,680
+establishment_id,int64,0.0,122923,1065605
+establishment_name,str,0.0,116293,Profile Products
+ein,object,8.7,54221,111765177
+company_name,str,5.4,48172,Profile Products
+street_address,str,0.0,110765,219 Simpson St
+city,str,0.0,15704,Conover
+state,str,0.0,58,NC
+zip_code,float64,0.0,20993,28613.0
+naics_code,int64,0.0,954,321999
+naics_year,float64,0.1,3,2022.0
+industry_description,str,7.1,7414,"Novelties, wood fiber, manufacturing"
+establishment_type,float64,0.2,4,1.0
+size,int64,0.0,5,22
+annual_average_employees,int64,0.0,3525,150
+total_hours_worked,int64,0.0,133259,512938
+case_number,str,0.0,752736,FY23-00009
+job_description,str,0.3,141826,Mat Line Operator
+soc_code,str,0.0,708,51-2092
+soc_description,str,0.0,699,Team Assemblers
+soc_reviewed,int64,0.0,3,0
+soc_probability,float64,0.1,113203,0.92691565
+date_of_incident,str,0.0,1316,01/12/2023
+incident_outcome,int64,0.0,4,2
+dafw_num_away,int64,0.0,433,38
+djtr_num_tr,int64,0.0,403,0
+type_of_incident,int64,0.0,6,1
+time_started_work,str,11.9,2875,6:00:00.000
+time_of_incident,str,11.2,2880,8:20:00.000
+time_unknown,float64,0.2,2,0.0
+date_of_death,object,100.0,186,03/10/2023
+created_timestamp,str,0.0,113515,02JAN24:06:31:00
+year_filing_for,float64,43.6,1,2023.0
+new_nar_what_happened,str,0.1,1435648,Employee reached under the guard to clean the Lickeren rolle
+new_nar_before_incident,str,0.1,954834,Cleaning fiber off of the roller window
+new_incident_location,str,0.1,486548,Mat Line
+new_nar_injury_illness,str,0.0,633969,Amputation of fingers on right hand.
+new_nar_object_substance,str,1.1,423535,Machinery
+new_incident_description,str,0.1,1275691,Amputation of Hand Right Side
+nature_code_pred,float64,0.9,28,13.0
+nature_title_pred,str,0.9,39,Open wounds
+part_code_pred,float64,31.2,22,44.0
+part_title_pred,str,31.2,25,Hand(s)
+event_code_pred,float64,7.9,33,64.0
+event_title_pred,str,7.9,50,Caught in or compressed by equipment or objects
+source_code_pred,float64,2.6,65,37.0
+source_title_pred,str,2.6,96,Special process machinery
+sec_source_code_pred,float64,44.4,65,21.0
+sec_source_title_pred,str,44.4,94,Containers
+_source_file,str,0.0,2,ITA_Case_Detail_Data_2023_through_12-31-2023OIICS.zip/ITA Ca
+year_of_filing,float64,56.4,1,2024.0
