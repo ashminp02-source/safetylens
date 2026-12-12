@@ -1,0 +1,347 @@
+{
+  "majority": {
+    "n": 18533,
+    "accuracy": 0.44871310635083367,
+    "macro_f1": 0.08849491601176952,
+    "macro_f1_ci95": [
+      0.08752329938462691,
+      0.08945250450068834
+    ],
+    "weighted_f1": 0.2779618006192806,
+    "per_class": {
+      "Violence and other injuries by persons or animals": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 237.0
+      },
+      "Transportation incidents": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1718.0
+      },
+      "Fires and explosions": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 348.0
+      },
+      "Falls, slips, trips": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6158.0
+      },
+      "Exposure to harmful substances or environments": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1492.0
+      },
+      "Contact with objects and equipment": {
+        "precision": 0.4487,
+        "recall": 1.0,
+        "f1-score": 0.6195,
+        "support": 8316.0
+      },
+      "Overexertion and bodily reaction": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 264.0
+      }
+    }
+  },
+  "keyword_rules": {
+    "n": 18533,
+    "accuracy": 0.7030701991043005,
+    "macro_f1": 0.5704090513068534,
+    "macro_f1_ci95": [
+      0.556416667571381,
+      0.5825557532243408
+    ],
+    "weighted_f1": 0.7105835362984341,
+    "per_class": {
+      "Violence and other injuries by persons or animals": {
+        "precision": 0.2348,
+        "recall": 0.3586,
+        "f1-score": 0.2838,
+        "support": 237.0
+      },
+      "Transportation incidents": {
+        "precision": 0.3722,
+        "recall": 0.6496,
+        "f1-score": 0.4733,
+        "support": 1718.0
+      },
+      "Fires and explosions": {
+        "precision": 0.7615,
+        "recall": 0.8534,
+        "f1-score": 0.8049,
+        "support": 348.0
+      },
+      "Falls, slips, trips": {
+        "precision": 0.764,
+        "recall": 0.8345,
+        "f1-score": 0.7977,
+        "support": 6158.0
+      },
+      "Exposure to harmful substances or environments": {
+        "precision": 0.8979,
+        "recall": 0.4832,
+        "f1-score": 0.6283,
+        "support": 1492.0
+      },
+      "Contact with objects and equipment": {
+        "precision": 0.8018,
+        "recall": 0.6733,
+        "f1-score": 0.7319,
+        "support": 8316.0
+      },
+      "Overexertion and bodily reaction": {
+        "precision": 0.2694,
+        "recall": 0.2765,
+        "f1-score": 0.2729,
+        "support": 264.0
+      }
+    }
+  },
+  "tfidf_logreg": {
+    "n": 18533,
+    "accuracy": 0.9390816381589597,
+    "macro_f1": 0.8942957760889817,
+    "macro_f1_ci95": [
+      0.8848574621587475,
+      0.9023742458654108
+    ],
+    "weighted_f1": 0.9391349580041569,
+    "per_class": {
+      "Violence and other injuries by persons or animals": {
+        "precision": 0.7543,
+        "recall": 0.9198,
+        "f1-score": 0.8289,
+        "support": 237.0
+      },
+      "Transportation incidents": {
+        "precision": 0.838,
+        "recall": 0.8312,
+        "f1-score": 0.8346,
+        "support": 1718.0
+      },
+      "Fires and explosions": {
+        "precision": 0.9274,
+        "recall": 0.8448,
+        "f1-score": 0.8842,
+        "support": 348.0
+      },
+      "Falls, slips, trips": {
+        "precision": 0.9546,
+        "recall": 0.9597,
+        "f1-score": 0.9572,
+        "support": 6158.0
+      },
+      "Exposure to harmful substances or environments": {
+        "precision": 0.9368,
+        "recall": 0.9739,
+        "f1-score": 0.955,
+        "support": 1492.0
+      },
+      "Contact with objects and equipment": {
+        "precision": 0.9584,
+        "recall": 0.9475,
+        "f1-score": 0.9529,
+        "support": 8316.0
+      },
+      "Overexertion and bodily reaction": {
+        "precision": 0.8538,
+        "recall": 0.8409,
+        "f1-score": 0.8473,
+        "support": 264.0
+      }
+    },
+    "ece": 0.01964076655979957,
+    "inference_ms_per_report": 0.06345097595274124,
+    "chosen_C": 64.0,
+    "val_macro_f1": 0.916333774970734,
+    "abstention": [
+      {
+        "threshold": 0.0,
+        "auto_coded_%": 100.0,
+        "accuracy_auto_coded_%": 93.9
+      },
+      {
+        "threshold": 0.5,
+        "auto_coded_%": 99.3,
+        "accuracy_auto_coded_%": 94.3
+      },
+      {
+        "threshold": 0.7,
+        "auto_coded_%": 95.0,
+        "accuracy_auto_coded_%": 95.8
+      },
+      {
+        "threshold": 0.8,
+        "auto_coded_%": 92.1,
+        "accuracy_auto_coded_%": 96.7
+      },
+      {
+        "threshold": 0.9,
+        "auto_coded_%": 87.6,
+        "accuracy_auto_coded_%": 97.6
+      }
+    ],
+    "macro_f1_excl_animal_codes": 0.8949713595125756,
+    "n_excl_animal_codes": 18168,
+    "per_sector": [
+      {
+        "sector": "Cement & concrete products",
+        "n": 156,
+        "macro_f1": 0.7485,
+        "accuracy": 0.9295
+      },
+      {
+        "sector": "Chemical manufacturing",
+        "n": 307,
+        "macro_f1": 0.8986,
+        "accuracy": 0.9446
+      },
+      {
+        "sector": "Construction",
+        "n": 3386,
+        "macro_f1": 0.8458,
+        "accuracy": 0.9409
+      },
+      {
+        "sector": "Fabricated metal products",
+        "n": 871,
+        "macro_f1": 0.8496,
+        "accuracy": 0.9633
+      },
+      {
+        "sector": "Motor vehicles & parts",
+        "n": 237,
+        "macro_f1": 0.9728,
+        "accuracy": 0.9662
+      },
+      {
+        "sector": "Other",
+        "n": 12728,
+        "macro_f1": 0.8951,
+        "accuracy": 0.9362
+      },
+      {
+        "sector": "Primary metals (incl. steel)",
+        "n": 429,
+        "macro_f1": 0.8853,
+        "accuracy": 0.9627
+      },
+      {
+        "sector": "Warehousing & storage",
+        "n": 419,
+        "macro_f1": 0.9522,
+        "accuracy": 0.9212
+      }
+    ]
+  },
+  "top_words": {
+    "Violence and other injuries by persons or animals": [
+      "patient",
+      "shot",
+      "assaulted",
+      "altercation",
+      "was shot",
+      "stabbed",
+      "client",
+      "intentionally",
+      "fight",
+      "punched",
+      "discharged",
+      "resident"
+    ],
+    "Transportation incidents": [
+      "forklift",
+      "struck",
+      "vessel",
+      "driving",
+      "barge",
+      "ship",
+      "backed",
+      "riding",
+      "truck",
+      "employee fell",
+      "vehicle",
+      "operating"
+    ],
+    "Fires and explosions": [
+      "exploded",
+      "fire",
+      "ignited",
+      "explosion",
+      "burns",
+      "occurred",
+      "tire",
+      "gas",
+      "blew up",
+      "burned",
+      "blew",
+      "ruptured"
+    ],
+    "Falls, slips, trips": [
+      "fell",
+      "tripped",
+      "employee fell",
+      "he fell",
+      "slipped",
+      "fall",
+      "and fell",
+      "employee slipped",
+      "tripped over",
+      "she fell",
+      "slipped on",
+      "feet"
+    ],
+    "Exposure to harmful substances or environments": [
+      "heat",
+      "dehydration",
+      "burns",
+      "shocked",
+      "burned",
+      "hot",
+      "electrical",
+      "shock",
+      "burn",
+      "arc flash",
+      "chemical",
+      "splashed"
+    ],
+    "Contact with objects and equipment": [
+      "fell on",
+      "finger",
+      "fingertip",
+      "nail",
+      "dog",
+      "amputation",
+      "stung",
+      "amputated",
+      "the forklift",
+      "saw",
+      "bite",
+      "by falling"
+    ],
+    "Overexertion and bodily reaction": [
+      "hernia",
+      "lifting",
+      "back",
+      "pain",
+      "heart attack",
+      "twisted",
+      "heart",
+      "while lifting",
+      "suffered hernia",
+      "felt",
+      "pop",
+      "strain"
+    ]
+  }
+}
