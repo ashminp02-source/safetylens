@@ -1,0 +1,444 @@
+{
+  "preparation": {
+    "raw_cases": 1579583,
+    "excluded_empty_narrative": 14388,
+    "excluded_no_predicted_event": 120941,
+    "excluded_nonclassifiable_event": 0,
+    "excluded_unknown_division": 0,
+    "excluded_duplicate_case": 6823,
+    "final_cases": 1437431,
+    "excluded_text_in_sir_train": 63,
+    "eligible_cases": 1437368
+  },
+  "sample_n": 50000,
+  "tfidf_all_cases_what_happened": {
+    "n": 1437368,
+    "kappa": 0.6840056796095644,
+    "kappa_ci95": [
+      0.6831088982171756,
+      0.6848870329186145
+    ],
+    "agreement": 0.7627350824562673,
+    "per_class": {
+      "Violence": {
+        "agree_with_ref_precision": 0.572,
+        "agree_with_ref_recall": 0.74,
+        "ref_share_%": 4.2,
+        "model_share_%": 5.5
+      },
+      "Transportation": {
+        "agree_with_ref_precision": 0.477,
+        "agree_with_ref_recall": 0.74,
+        "ref_share_%": 2.8,
+        "model_share_%": 4.3
+      },
+      "Fires": {
+        "agree_with_ref_precision": 0.249,
+        "agree_with_ref_recall": 0.784,
+        "ref_share_%": 0.1,
+        "model_share_%": 0.2
+      },
+      "Falls": {
+        "agree_with_ref_precision": 0.816,
+        "agree_with_ref_recall": 0.844,
+        "ref_share_%": 16.9,
+        "model_share_%": 17.5
+      },
+      "Exposure": {
+        "agree_with_ref_precision": 0.752,
+        "agree_with_ref_recall": 0.511,
+        "ref_share_%": 11.7,
+        "model_share_%": 8.0
+      },
+      "Contact": {
+        "agree_with_ref_precision": 0.7,
+        "agree_with_ref_recall": 0.813,
+        "ref_share_%": 30.6,
+        "model_share_%": 35.6
+      },
+      "Overexertion": {
+        "agree_with_ref_precision": 0.893,
+        "agree_with_ref_recall": 0.768,
+        "ref_share_%": 33.7,
+        "model_share_%": 29.0
+      }
+    },
+    "agreement_by_confidence": [
+      {
+        "confidence": "0.0\u20130.5",
+        "share_%": 7.7,
+        "agreement_%": 33.5
+      },
+      {
+        "confidence": "0.5\u20130.7",
+        "share_%": 14.8,
+        "agreement_%": 47.5
+      },
+      {
+        "confidence": "0.7\u20130.9",
+        "share_%": 18.5,
+        "agreement_%": 66.9
+      },
+      {
+        "confidence": "0.9\u20131.0",
+        "share_%": 59.0,
+        "agreement_%": 92.0
+      }
+    ],
+    "per_sector": [
+      {
+        "sector": "Other",
+        "n": 1213229,
+        "kappa": 0.68
+      },
+      {
+        "sector": "Warehousing & storage",
+        "n": 111512,
+        "kappa": 0.675
+      },
+      {
+        "sector": "Motor vehicles & parts",
+        "n": 51937,
+        "kappa": 0.646
+      },
+      {
+        "sector": "Fabricated metal products",
+        "n": 27256,
+        "kappa": 0.74
+      },
+      {
+        "sector": "Construction",
+        "n": 17991,
+        "kappa": 0.774
+      },
+      {
+        "sector": "Primary metals (incl. steel)",
+        "n": 10902,
+        "kappa": 0.704
+      },
+      {
+        "sector": "Cement & concrete products",
+        "n": 3562,
+        "kappa": 0.773
+      },
+      {
+        "sector": "Chemical manufacturing",
+        "n": 979,
+        "kappa": 0.753
+      }
+    ],
+    "per_year": [
+      {
+        "year": 2023,
+        "n": 793348,
+        "kappa": 0.694
+      },
+      {
+        "year": 2024,
+        "n": 643679,
+        "kappa": 0.671
+      }
+    ]
+  },
+  "tfidf_sample_text": {
+    "n": 50000,
+    "kappa": 0.6828469260133959,
+    "kappa_ci95": [
+      0.6774876846027029,
+      0.687843051293209
+    ],
+    "agreement": 0.76204,
+    "per_class": {
+      "Violence": {
+        "agree_with_ref_precision": 0.561,
+        "agree_with_ref_recall": 0.747,
+        "ref_share_%": 4.1,
+        "model_share_%": 5.4
+      },
+      "Transportation": {
+        "agree_with_ref_precision": 0.464,
+        "agree_with_ref_recall": 0.713,
+        "ref_share_%": 2.8,
+        "model_share_%": 4.4
+      },
+      "Fires": {
+        "agree_with_ref_precision": 0.202,
+        "agree_with_ref_recall": 0.792,
+        "ref_share_%": 0.0,
+        "model_share_%": 0.2
+      },
+      "Falls": {
+        "agree_with_ref_precision": 0.814,
+        "agree_with_ref_recall": 0.849,
+        "ref_share_%": 16.8,
+        "model_share_%": 17.5
+      },
+      "Exposure": {
+        "agree_with_ref_precision": 0.765,
+        "agree_with_ref_recall": 0.511,
+        "ref_share_%": 11.7,
+        "model_share_%": 7.8
+      },
+      "Contact": {
+        "agree_with_ref_precision": 0.697,
+        "agree_with_ref_recall": 0.811,
+        "ref_share_%": 30.6,
+        "model_share_%": 35.6
+      },
+      "Overexertion": {
+        "agree_with_ref_precision": 0.895,
+        "agree_with_ref_recall": 0.768,
+        "ref_share_%": 34.0,
+        "model_share_%": 29.2
+      }
+    },
+    "agreement_by_confidence": [
+      {
+        "confidence": "0.0\u20130.5",
+        "share_%": 7.7,
+        "agreement_%": 34.3
+      },
+      {
+        "confidence": "0.5\u20130.7",
+        "share_%": 14.9,
+        "agreement_%": 47.6
+      },
+      {
+        "confidence": "0.7\u20130.9",
+        "share_%": 18.5,
+        "agreement_%": 66.7
+      },
+      {
+        "confidence": "0.9\u20131.0",
+        "share_%": 58.8,
+        "agreement_%": 92.0
+      }
+    ]
+  },
+  "tfidf_sample_text_full": {
+    "n": 50000,
+    "kappa": 0.7261164213501249,
+    "kappa_ci95": [
+      0.7216249597721717,
+      0.7304985654775642
+    ],
+    "agreement": 0.79254,
+    "per_class": {
+      "Violence": {
+        "agree_with_ref_precision": 0.547,
+        "agree_with_ref_recall": 0.857,
+        "ref_share_%": 4.1,
+        "model_share_%": 6.4
+      },
+      "Transportation": {
+        "agree_with_ref_precision": 0.468,
+        "agree_with_ref_recall": 0.856,
+        "ref_share_%": 2.8,
+        "model_share_%": 5.2
+      },
+      "Fires": {
+        "agree_with_ref_precision": 0.164,
+        "agree_with_ref_recall": 0.75,
+        "ref_share_%": 0.0,
+        "model_share_%": 0.2
+      },
+      "Falls": {
+        "agree_with_ref_precision": 0.842,
+        "agree_with_ref_recall": 0.876,
+        "ref_share_%": 16.8,
+        "model_share_%": 17.5
+      },
+      "Exposure": {
+        "agree_with_ref_precision": 0.817,
+        "agree_with_ref_recall": 0.633,
+        "ref_share_%": 11.7,
+        "model_share_%": 9.1
+      },
+      "Contact": {
+        "agree_with_ref_precision": 0.766,
+        "agree_with_ref_recall": 0.812,
+        "ref_share_%": 30.6,
+        "model_share_%": 32.4
+      },
+      "Overexertion": {
+        "agree_with_ref_precision": 0.901,
+        "agree_with_ref_recall": 0.776,
+        "ref_share_%": 34.0,
+        "model_share_%": 29.3
+      }
+    },
+    "agreement_by_confidence": [
+      {
+        "confidence": "0.0\u20130.5",
+        "share_%": 7.3,
+        "agreement_%": 37.0
+      },
+      {
+        "confidence": "0.5\u20130.7",
+        "share_%": 14.0,
+        "agreement_%": 52.7
+      },
+      {
+        "confidence": "0.7\u20130.9",
+        "share_%": 18.9,
+        "agreement_%": 71.4
+      },
+      {
+        "confidence": "0.9\u20131.0",
+        "share_%": 59.8,
+        "agreement_%": 93.1
+      }
+    ]
+  },
+  "bert_sample_text": {
+    "n": 50000,
+    "kappa": 0.7327900597724871,
+    "kappa_ci95": [
+      0.7284303004024413,
+      0.7380102787234819
+    ],
+    "agreement": 0.80234,
+    "per_class": {
+      "Violence": {
+        "agree_with_ref_precision": 0.815,
+        "agree_with_ref_recall": 0.683,
+        "ref_share_%": 4.1,
+        "model_share_%": 3.4
+      },
+      "Transportation": {
+        "agree_with_ref_precision": 0.665,
+        "agree_with_ref_recall": 0.735,
+        "ref_share_%": 2.8,
+        "model_share_%": 3.1
+      },
+      "Fires": {
+        "agree_with_ref_precision": 0.321,
+        "agree_with_ref_recall": 0.75,
+        "ref_share_%": 0.0,
+        "model_share_%": 0.1
+      },
+      "Falls": {
+        "agree_with_ref_precision": 0.871,
+        "agree_with_ref_recall": 0.892,
+        "ref_share_%": 16.8,
+        "model_share_%": 17.2
+      },
+      "Exposure": {
+        "agree_with_ref_precision": 0.863,
+        "agree_with_ref_recall": 0.53,
+        "ref_share_%": 11.7,
+        "model_share_%": 7.2
+      },
+      "Contact": {
+        "agree_with_ref_precision": 0.691,
+        "agree_with_ref_recall": 0.9,
+        "ref_share_%": 30.6,
+        "model_share_%": 39.8
+      },
+      "Overexertion": {
+        "agree_with_ref_precision": 0.915,
+        "agree_with_ref_recall": 0.785,
+        "ref_share_%": 34.0,
+        "model_share_%": 29.2
+      }
+    },
+    "agreement_by_confidence": [
+      {
+        "confidence": "0.0\u20130.5",
+        "share_%": 4.0,
+        "agreement_%": 31.1
+      },
+      {
+        "confidence": "0.5\u20130.7",
+        "share_%": 7.1,
+        "agreement_%": 47.4
+      },
+      {
+        "confidence": "0.7\u20130.9",
+        "share_%": 10.8,
+        "agreement_%": 59.5
+      },
+      {
+        "confidence": "0.9\u20131.0",
+        "share_%": 78.2,
+        "agreement_%": 88.6
+      }
+    ]
+  },
+  "bert_sample_text_full": {
+    "n": 50000,
+    "kappa": 0.7421229299530787,
+    "kappa_ci95": [
+      0.7377602880010624,
+      0.7465575473958764
+    ],
+    "agreement": 0.80804,
+    "per_class": {
+      "Violence": {
+        "agree_with_ref_precision": 0.815,
+        "agree_with_ref_recall": 0.777,
+        "ref_share_%": 4.1,
+        "model_share_%": 3.9
+      },
+      "Transportation": {
+        "agree_with_ref_precision": 0.634,
+        "agree_with_ref_recall": 0.843,
+        "ref_share_%": 2.8,
+        "model_share_%": 3.8
+      },
+      "Fires": {
+        "agree_with_ref_precision": 0.383,
+        "agree_with_ref_recall": 0.75,
+        "ref_share_%": 0.0,
+        "model_share_%": 0.1
+      },
+      "Falls": {
+        "agree_with_ref_precision": 0.893,
+        "agree_with_ref_recall": 0.9,
+        "ref_share_%": 16.8,
+        "model_share_%": 16.9
+      },
+      "Exposure": {
+        "agree_with_ref_precision": 0.89,
+        "agree_with_ref_recall": 0.597,
+        "ref_share_%": 11.7,
+        "model_share_%": 7.9
+      },
+      "Contact": {
+        "agree_with_ref_precision": 0.685,
+        "agree_with_ref_recall": 0.912,
+        "ref_share_%": 30.6,
+        "model_share_%": 40.7
+      },
+      "Overexertion": {
+        "agree_with_ref_precision": 0.943,
+        "agree_with_ref_recall": 0.743,
+        "ref_share_%": 34.0,
+        "model_share_%": 26.8
+      }
+    },
+    "agreement_by_confidence": [
+      {
+        "confidence": "0.0\u20130.5",
+        "share_%": 2.5,
+        "agreement_%": 34.7
+      },
+      {
+        "confidence": "0.5\u20130.7",
+        "share_%": 7.6,
+        "agreement_%": 48.2
+      },
+      {
+        "confidence": "0.7\u20130.9",
+        "share_%": 12.1,
+        "agreement_%": 60.5
+      },
+      {
+        "confidence": "0.9\u20131.0",
+        "share_%": 77.8,
+        "agreement_%": 88.7
+      }
+    ]
+  },
+  "tfidf_vs_bert_sample_kappa": 0.7267205722866883
+}
