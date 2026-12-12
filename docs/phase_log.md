@@ -45,7 +45,7 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   from 2024. Violence share 2.5% (2023) → 1.3% (2024–25).
 - C = 8 was the largest value tried → widen grid in Phase 7 (selection on validation only).
 - [ ] `python scripts/error_analysis.py` → reports/error_review.csv reviewed (90 rows, verdicts A–D)
-## Phase 7 – Improvement & validation: IN PROGRESS
+## Phase 7 – Improvement & validation: COMPLETE (model side)
 - Label harmonisation (decided from the year-by-year code evidence above, not from test scores):
   OIICS major group 13 (animal/insect) → division 6 for all years = `label_h`. Original-label results
   stay reported alongside. Hyper-parameters still chosen on 2023 validation only.
@@ -74,8 +74,14 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
 | TF-IDF + LR (balanced, C 64) | 0.916 | 0.894 (0.885–0.902) | 0.939 | 0.020 | 87.6% (97.6%) | 0.06 ms/report (CPU) | minutes (CPU) |
 | **DistilBERT** | **0.946** | **0.920 (0.912–0.928)** | **0.955** | 0.022 | **93.3% (97.8%)** | 12.6 ms/report (GPU) | 2 h 43 min (GPU) |
 
-  - +0.026 macro-F1 over TF-IDF; the separate CIs do not overlap. Paired test pending
-    (`scripts/compare_models.py`).
+  - +0.026 macro-F1 over TF-IDF. Paired test (`scripts/compare_models.py`, reports/model_comparison.md):
+    paired bootstrap Δ = +0.026 (95% CI +0.019 to +0.032, 1000 resamples); McNemar exact: 529 reports
+    only DistilBERT gets right vs 240 only TF-IDF, p = 7.6e-26. 600 reports both get wrong.
+  - Per sector: gains everywhere; largest in construction (0.846 → 0.885). Cement & concrete stays
+    weakest (0.749 → 0.755, n = 156 – small, wide uncertainty).
+  - Review routing at equal workload (4.4% to a human): "auto-code only if both models agree" → 96.9%
+    accuracy on the rest; DistilBERT confidence cut → 97.2%. The single-model confidence cut is as good
+    and simpler, so the ensemble-agreement rule is not adopted.
   - Errors 1,129 → 840 (−26%). Per-class F1 gains largest on rare classes: transportation
     0.835 → 0.867, overexertion 0.847 → 0.894, violence 0.829 → 0.864, fires 0.884 → 0.911.
   - Confusion cells (from the confusion matrices): Contact→Transportation 214 → 133,
