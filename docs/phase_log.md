@@ -64,7 +64,31 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
     rare classes (recall overexertion 0.841 vs 0.776, transportation 0.831 vs 0.777, fires 0.845 vs
     0.807). Kept: chosen on validation, and missing a rare severe mechanism costs more than a false alarm.
   - C = 64 at grid edge but validation gain 32 → 64 only +0.0014: grid not widened further.
-- [ ] DistilBERT fine-tune (GPU) vs best TF-IDF
+- [x] DistilBERT fine-tune (distilbert-base-uncased, harmonised labels, 2 epochs, fp16, max_len 128,
+      lr 3e-5, effective batch 32), GTX 1650 Ti 4 GB. Epoch chosen on validation (epoch 1: 0.936,
+      epoch 2: 0.946 → epoch 2). Training 81.7 min/epoch (2 h 43 min total).
+
+| Model (harmonised labels) | Val macro-F1 | Test macro-F1 (95% CI) | Acc. | ECE | Auto-coded at conf ≥ 0.9 (acc.) | Inference | Training |
+|---|---|---|---|---|---|---|---|
+| Keyword rules | – | 0.570 (0.556–0.583) | 0.703 | – | – | – | none |
+| TF-IDF + LR (balanced, C 64) | 0.916 | 0.894 (0.885–0.902) | 0.939 | 0.020 | 87.6% (97.6%) | 0.06 ms/report (CPU) | minutes (CPU) |
+| **DistilBERT** | **0.946** | **0.920 (0.912–0.928)** | **0.955** | 0.022 | **93.3% (97.8%)** | 12.6 ms/report (GPU) | 2 h 43 min (GPU) |
+
+  - +0.026 macro-F1 over TF-IDF; the separate CIs do not overlap. Paired test pending
+    (`scripts/compare_models.py`).
+  - Errors 1,129 → 840 (−26%). Per-class F1 gains largest on rare classes: transportation
+    0.835 → 0.867, overexertion 0.847 → 0.894, violence 0.829 → 0.864, fires 0.884 → 0.911.
+  - Confusion cells (from the confusion matrices): Contact→Transportation 214 → 133,
+    Contact→Falls 145 → 108, Falls→Contact 113 → 70, Fires→Exposure 26 → 13,
+    but **Transportation→Contact unchanged (176 → 182)**. That is the main residual error and the
+    first place to look in the error review: likely genuinely ambiguous narratives (vehicle +
+    object), not a model-capacity problem.
+  - Calibration similar (ECE 0.022 vs 0.020); at the 0.9 confidence threshold DistilBERT auto-codes
+    93.3% vs 87.6% of reports at the same accuracy, i.e. less human review.
+  - Trade-off: ~200× slower inference and needs a GPU to train. TF-IDF stays as the fast/explainable
+    fallback and for the dashboard on CPU.
+  - Scope: this is a validated offline model on OSHA SIR text measured against OSHA's own codes, not a
+    deployed coder.
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
