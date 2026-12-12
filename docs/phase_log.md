@@ -95,6 +95,36 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
     fallback and for the dashboard on CPU.
   - Scope: this is a validated offline model on OSHA SIR text measured against OSHA's own codes, not a
     deployed coder.
+### O3 – Transfer to ITA case narratives (2023–24 filings): DONE
+- `scripts/transfer_ita.py` → reports/transfer_ita.md. Reference = OSHA `event_code_pred` (an OSHA-provided
+  *predicted* code; provenance still to confirm in the data dictionary) → agreement, not accuracy.
+- Cases: 1,579,583 raw → 1,437,368 eligible (120,941 without a predicted event code, 14,388 empty
+  narratives, 6,823 duplicate cases, 63 narratives identical to SIR training text).
+
+| Coder / text | n | Cohen's κ (95% CI) | Raw agreement |
+|---|---|---|---|
+| TF-IDF, what_happened, all cases | 1,437,368 | 0.684 (0.683–0.685) | 76.3% |
+| TF-IDF, + before_incident + object (sample) | 50,000 | 0.726 (0.722–0.730) | 79.3% |
+| DistilBERT, what_happened (sample) | 50,000 | 0.733 (0.728–0.738) | 80.2% |
+| **DistilBERT, + before_incident + object (sample)** | 50,000 | **0.742 (0.738–0.747)** | **80.8%** |
+
+- As expected, well below in-domain test accuracy (0.955): SIR = severe injuries only, ITA = all recordables.
+- Systematic patterns (DistilBERT, sample): model over-assigns Contact (39.8% vs 30.6% in reference) and
+  under-assigns Exposure (recall 0.53) and Overexertion (recall 0.79). In the 200-row disagreement file
+  the Exposure→Contact rows are needlesticks/sharps that OSHA's predicted codes put in major group 55;
+  SIR has almost no needlesticks, so the model reads them as "struck by object". Hypothesis, to be sized in
+  manual review – not yet quantified on the full data.
+- Overexertion→Contact rows are repetitive-motion finger/hand injuries (codes 71/72) – again rare in SIR.
+- Reference noise visible: e.g. "walking to car… tripped… fell" carries code 13 (animal/insect). So some
+  disagreement is error in the reference, not the model.
+- Confidence is informative: 78.2% of cases have confidence ≥ 0.9, with 88.6% agreement; below 0.5
+  (4.0% of cases) agreement is 31.1%.
+- TF-IDF κ by sector 0.646 (motor vehicles) – 0.774 (construction); by year 0.694 (2023), 0.671 (2024).
+- Conclusion: the SIR-trained coder transfers moderately to everyday recordables. Before any use on ITA-type
+  data it would need ITA-labelled training data (with verified labels); a human-review threshold
+  of 0.9 is the minimum safeguard. Not claimed as validated for ITA.
+- [ ] Manual review of reports/transfer_ita_disagreements.csv (who is right: model / reference / ambiguous).
+
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
