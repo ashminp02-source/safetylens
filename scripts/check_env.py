@@ -4,6 +4,7 @@ import platform
 import sys
 
 print(f"Python   : {sys.version.split()[0]} ({platform.system()})")
+print(f"Location : {sys.executable}")
 ok = sys.version_info >= (3, 10)
 print(f"  -> {'OK' if ok else 'NEED Python 3.10 or newer'}")
 
@@ -11,8 +12,8 @@ for pkg in ["pandas", "numpy", "sklearn", "streamlit", "plotly", "pyarrow"]:
     try:
         mod = importlib.import_module(pkg)
         print(f"{pkg:<10}: {getattr(mod, '__version__', '?')}")
-    except ImportError:
-        print(f"{pkg:<10}: MISSING  -> pip install -r requirements.txt")
+    except ImportError as err:
+        print(f"{pkg:<10}: FAILED TO IMPORT -> {err}")
 
 print("\nOptional deep-learning stack (Phase 6+):")
 try:
