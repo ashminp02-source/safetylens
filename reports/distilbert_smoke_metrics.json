@@ -1,0 +1,107 @@
+{
+  "n": 18533,
+  "accuracy": 0.818108239356823,
+  "macro_f1": 0.3670554014440128,
+  "macro_f1_ci95": [
+    0.3643230768513232,
+    0.369710348696031
+  ],
+  "weighted_f1": 0.7567426621303294,
+  "per_class": {
+    "Violence and other injuries by persons or animals": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 237.0
+    },
+    "Transportation incidents": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1718.0
+    },
+    "Fires and explosions": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 348.0
+    },
+    "Falls, slips, trips": {
+      "precision": 0.8461,
+      "recall": 0.9812,
+      "f1-score": 0.9086,
+      "support": 6158.0
+    },
+    "Exposure to harmful substances or environments": {
+      "precision": 0.7883,
+      "recall": 0.7889,
+      "f1-score": 0.7886,
+      "support": 1492.0
+    },
+    "Contact with objects and equipment": {
+      "precision": 0.8024,
+      "recall": 0.9551,
+      "f1-score": 0.8721,
+      "support": 8316.0
+    },
+    "Overexertion and bodily reaction": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 264.0
+    }
+  },
+  "ece": 0.12512256689673198,
+  "inference_ms_per_report": 21.46053437708599,
+  "device": "cuda",
+  "selected_epoch": 1,
+  "val_macro_f1": 0.36808237674348915,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9901102958841527,
+      "val_macro_f1": 0.36808237674348915,
+      "minutes": 6.237016495068868
+    }
+  ],
+  "args": {
+    "model": "distilbert-base-uncased",
+    "label": "label_h",
+    "epochs": 1,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "lr": 3e-05,
+    "max_len": 128,
+    "max_train": 3000,
+    "seed": 42,
+    "tag": "smoke"
+  },
+  "macro_f1_excl_animal_text": 0.36733163005114455,
+  "abstention": [
+    {
+      "threshold": 0.0,
+      "auto_coded_%": 100.0,
+      "accuracy_auto_coded_%": 81.8
+    },
+    {
+      "threshold": 0.5,
+      "auto_coded_%": 84.2,
+      "accuracy_auto_coded_%": 87.5
+    },
+    {
+      "threshold": 0.7,
+      "auto_coded_%": 75.0,
+      "accuracy_auto_coded_%": 92.6
+    },
+    {
+      "threshold": 0.8,
+      "auto_coded_%": 63.7,
+      "accuracy_auto_coded_%": 96.7
+    },
+    {
+      "threshold": 0.9,
+      "auto_coded_%": 0.3,
+      "accuracy_auto_coded_%": 100.0
+    }
+  ]
+}

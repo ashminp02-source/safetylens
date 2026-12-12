@@ -1,0 +1,114 @@
+{
+  "n": 18533,
+  "accuracy": 0.9546754438029461,
+  "macro_f1": 0.919943826329807,
+  "macro_f1_ci95": [
+    0.9115971658630223,
+    0.9278002554049867
+  ],
+  "weighted_f1": 0.954479463752399,
+  "per_class": {
+    "Violence and other injuries by persons or animals": {
+      "precision": 0.7902,
+      "recall": 0.9536,
+      "f1-score": 0.8642,
+      "support": 237.0
+    },
+    "Transportation incidents": {
+      "precision": 0.8937,
+      "recall": 0.8417,
+      "f1-score": 0.8669,
+      "support": 1718.0
+    },
+    "Fires and explosions": {
+      "precision": 0.9233,
+      "recall": 0.8994,
+      "f1-score": 0.9112,
+      "support": 348.0
+    },
+    "Falls, slips, trips": {
+      "precision": 0.9639,
+      "recall": 0.9769,
+      "f1-score": 0.9704,
+      "support": 6158.0
+    },
+    "Exposure to harmful substances or environments": {
+      "precision": 0.966,
+      "recall": 0.9712,
+      "f1-score": 0.9686,
+      "support": 1492.0
+    },
+    "Contact with objects and equipment": {
+      "precision": 0.9652,
+      "recall": 0.9639,
+      "f1-score": 0.9646,
+      "support": 8316.0
+    },
+    "Overexertion and bodily reaction": {
+      "precision": 0.9303,
+      "recall": 0.8598,
+      "f1-score": 0.8937,
+      "support": 264.0
+    }
+  },
+  "ece": 0.022222895588290978,
+  "inference_ms_per_report": 12.586131469215275,
+  "device": "cuda",
+  "selected_epoch": 2,
+  "val_macro_f1": 0.9455077443302334,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.267439428259486,
+      "val_macro_f1": 0.9359063557076667,
+      "minutes": 81.68346492052078
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.10044816662630435,
+      "val_macro_f1": 0.9455077443302334,
+      "minutes": 81.70157190561295
+    }
+  ],
+  "args": {
+    "model": "distilbert-base-uncased",
+    "label": "label_h",
+    "epochs": 2,
+    "batch_size": 16,
+    "eval_batch_size": 128,
+    "grad_accum": 2,
+    "lr": 3e-05,
+    "max_len": 128,
+    "max_train": 0,
+    "seed": 42,
+    "tag": "harmonised"
+  },
+  "macro_f1_excl_animal_text": 0.9194042992466765,
+  "abstention": [
+    {
+      "threshold": 0.0,
+      "auto_coded_%": 100.0,
+      "accuracy_auto_coded_%": 95.5
+    },
+    {
+      "threshold": 0.5,
+      "auto_coded_%": 99.8,
+      "accuracy_auto_coded_%": 95.6
+    },
+    {
+      "threshold": 0.7,
+      "auto_coded_%": 97.2,
+      "accuracy_auto_coded_%": 96.7
+    },
+    {
+      "threshold": 0.8,
+      "auto_coded_%": 95.8,
+      "accuracy_auto_coded_%": 97.2
+    },
+    {
+      "threshold": 0.9,
+      "auto_coded_%": 93.3,
+      "accuracy_auto_coded_%": 97.8
+    }
+  ]
+}
