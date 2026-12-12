@@ -49,8 +49,21 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
 - Label harmonisation (decided from the year-by-year code evidence above, not from test scores):
   OIICS major group 13 (animal/insect) → division 6 for all years = `label_h`. Original-label results
   stay reported alongside. Hyper-parameters still chosen on 2023 validation only.
-- [ ] `train_baseline.py --label label_h --c-grid 2 8 32 64 --tag harmonised`
-- [ ] Class-weight ablation (`--class-weight none`)
+- [x] Results, TF-IDF + LR, same 2024–25 test set (test labels identical in both label versions –
+      no group-13 codes occur in 2024–25):
+
+| Run | C | Val macro-F1 | Test macro-F1 (95% CI) | Acc. | ECE | Violence P / R | Auto-coded at conf ≥ 0.9 (acc.) |
+|---|---|---|---|---|---|---|---|
+| Original labels, balanced | 8 | 0.917 | 0.860 (0.850–0.869) | 0.928 | 0.013 | 0.451 / 0.937 | 79.5% (97.4%) |
+| **Harmonised, balanced (selected)** | 64 | **0.916** | **0.894 (0.885–0.902)** | 0.939 | 0.020 | 0.754 / 0.920 | 87.6% (97.6%) |
+| Harmonised, no class weight | 64 | 0.909 | 0.891 (0.882–0.900) | 0.938 | 0.026 | 0.812 / 0.873 | 89.1% (97.4%) |
+
+  - Harmonisation: +0.034 macro-F1, non-overlapping CIs; validation–test gap 0.057 → 0.022;
+    macro-F1 without animal narratives 0.895 (≈ overall).
+  - Class weighting: no macro-F1 difference on test (CIs overlap); it trades precision for recall on
+    rare classes (recall overexertion 0.841 vs 0.776, transportation 0.831 vs 0.777, fires 0.845 vs
+    0.807). Kept: chosen on validation, and missing a rare severe mechanism costs more than a false alarm.
+  - C = 64 at grid edge but validation gain 32 → 64 only +0.0014: grid not widened further.
 - [ ] DistilBERT fine-tune (GPU) vs best TF-IDF
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
