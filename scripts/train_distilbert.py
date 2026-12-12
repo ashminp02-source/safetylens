@@ -6,8 +6,9 @@ macro-F1 and the 2024–25 test set is evaluated once, with the selected checkpo
 GPU (GTX 1650 Ti, 4 GB): fp16, max 128 tokens, batch 16 fits comfortably.
 Quick check first (a few minutes):
   python scripts/train_distilbert.py --max-train 3000 --epochs 1 --tag smoke
-Full run (expect roughly 20–40 min per epoch on a GTX 1650 Ti; on CPU it is impractically slow):
-  python scripts/train_distilbert.py --label label_h --epochs 3 --tag harmonised
+Full run (measured on a GTX 1650 Ti: about 75–80 min of training per epoch on 78,575 reports;
+on CPU it is impractically slow):
+  python scripts/train_distilbert.py --label label_h --epochs 2 --tag harmonised
 
 Writes reports/distilbert{_tag}_metrics.json, reports/distilbert{_tag}_report.md,
        reports/figures/cm_distilbert{_tag}.png, models/distilbert{_tag}/ (not committed)
@@ -39,6 +40,7 @@ ap.add_argument("--model", default="distilbert-base-uncased", help="Hugging Face
 ap.add_argument("--label", default="label_h", choices=["label", "label_h"])
 ap.add_argument("--epochs", type=int, default=3)
 ap.add_argument("--batch-size", type=int, default=16)
+ap.add_argument("--eval-batch-size", type=int, default=128)
 ap.add_argument("--grad-accum", type=int, default=2, help="effective batch = batch-size × grad-accum")
 ap.add_argument("--lr", type=float, default=3e-5)
 ap.add_argument("--max-len", type=int, default=128)
@@ -85,14 +87,20 @@ def batches(frame: pd.DataFrame, shuffle: bool):
 
 @torch.no_grad()
 def predict(frame: pd.DataFrame) -> np.ndarray:
+    """Probabilities in the original row order. Rows are scored in length-sorted batches
+    (less padding = much faster); sorting does not change any prediction."""
     model.eval()
-    out = []
-    for b in batches(frame, shuffle=False):
-        b = {k: v.to(device) for k, v in b.items() if k != "labels"}
+    texts = frame["text"].tolist()
+    order = np.argsort([len(t) for t in texts])
+    out = np.zeros((len(texts), len(labels)), dtype=np.float32)
+    for start in range(0, len(order), args.eval_batch_size):
+        ids = order[start:start + args.eval_batch_size]
+        enc = tok([texts[i] for i in ids], truncation=True, max_length=args.max_len, padding=True,
+                  return_tensors="pt").to(device)
         with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
-            logits = model(**b).logits
-        out.append(torch.softmax(logits.float(), dim=-1).cpu().numpy())
-    return np.concatenate(out)
+            logits = model(**enc).logits
+        out[ids] = torch.softmax(logits.float(), dim=-1).cpu().numpy()
+    return out
 
 
 train_dl = batches(train, shuffle=True)
