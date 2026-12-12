@@ -1,0 +1,37 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from safetylens.data_prep import prepare_sir  # noqa: E402
+from safetylens.evaluate import expected_calibration_error, macro_f1  # noqa: E402
+
+
+def _sir():
+    return pd.DataFrame({
+        "upa": [1, 2, 3, 4, 5, 6],
+        "event_date": ["1/1/2020", "1/1/2023", "1/1/2024", "1/1/2025", "1/1/2021", "1/1/2024"],
+        "final_narrative": ["Worker fell from ladder.", "Hand caught in press", "Struck by forklift",
+                            "worker  FELL from ladder", "Nonclassifiable text", ""],
+        "event": [4221, 6411, 2423, 4221, 9999, 6411],
+        "primary_naics": ["236220", "332710", "493110", "236220", "111", "332710"],
+        "hospitalized": [1, 1, 1, 1, 1, 1], "amputation": [0, 1, 0, 0, 0, 1],
+    })
+
+
+def test_prepare_split_and_exclusions():
+    clean, log = prepare_sir(_sir())
+    assert log["excluded_nonclassifiable_event"] == 1
+    assert log["excluded_empty_narrative"] == 1
+    split = dict(zip(clean["upa"], clean["split"]))
+    assert split[1] == "train" and split[2] == "val" and split[3] == "test"
+    assert split[4] == "train"  # duplicate narrative of a 2020 record stays with it
+
+
+def test_metrics():
+    assert macro_f1(["a", "b"], ["a", "b"]) == 1.0
+    proba = np.array([[0.9, 0.1], [0.2, 0.8]])
+    assert expected_calibration_error(["a", "b"], proba, ["a", "b"]) < 0.2
