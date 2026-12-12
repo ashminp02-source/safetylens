@@ -75,3 +75,47 @@ def prepare_sir(sir: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     cols = ["upa", "date", "year", "sector", "primary_naics", "text", "event", "event_div",
             "event_mg", "label", "label_name", "label_h", "animal_code", "animal_text", "hospitalized", "amputation", "split"]
     return df[[c for c in cols if c in df.columns]].reset_index(drop=True), log
+
+
+# ITA case detail (Phase 7 transfer, objective O3). Narrative fields as named after normalise_column.
+ITA_TEXT_PRIMARY = ["new_nar_what_happened"]
+ITA_TEXT_FULL = ["new_nar_what_happened", "new_nar_before_incident", "new_nar_object_substance"]
+
+
+def prepare_ita(ita: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """ITA cases with OSHA's predicted event division as reference label (harmonised like label_h).
+
+    The `event_code_pred` column is an OSHA-provided predicted code (provenance to be confirmed in the
+    data dictionary), so agreement with it is coder-vs-coder agreement, not accuracy.
+    """
+    log: dict[str, int] = {"raw_cases": len(ita)}
+    df = ita.copy()
+    df["date"] = parse_dates(df["date_of_incident"])
+    df["year"] = df["date"].dt.year
+    join = lambda cols: (df[cols].astype("string").fillna("")  # noqa: E731
+                         .agg(" ".join, axis=1).str.replace(r"\s+", " ", regex=True).str.strip())
+    df["text"] = join(ITA_TEXT_PRIMARY)
+    df["text_full"] = join(ITA_TEXT_FULL)
+    df["ref_div"] = truncate(df["event_code_pred"], 1)
+    ref_mg = truncate(df["event_code_pred"], 2)
+    df["sector"] = sector_of(df["naics_code"])
+
+    steps = [
+        ("empty_narrative", df["text"].str.len().fillna(0) < 10),
+        ("no_predicted_event", df["ref_div"].isna()),
+        ("nonclassifiable_event", df["ref_div"] == "9"),
+        ("unknown_division", ~df["ref_div"].isin(list(EVENT_DIVISIONS))),
+        ("duplicate_case", df.duplicated(["establishment_id", "case_number", "text"])),
+    ]
+    keep = pd.Series(True, index=df.index)
+    for name, mask in steps:
+        mask = mask.fillna(False).astype(bool)
+        log[f"excluded_{name}"] = int((keep & mask).sum())
+        keep &= ~mask
+    df = df[keep].copy()
+    df["ref_h"] = df["ref_div"].astype(str).where(ref_mg[keep] != ANIMAL_MAJOR_GROUP, HARMONISED_DIVISION)
+    df["text_key"] = df["text"].map(normalise_text)
+    log["final_cases"] = len(df)
+    cols = ["id", "year", "sector", "naics_code", "incident_outcome", "type_of_incident",
+            "text", "text_full", "text_key", "event_code_pred", "ref_div", "ref_h"]
+    return df[[c for c in cols if c in df.columns]].reset_index(drop=True), log

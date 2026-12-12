@@ -45,3 +45,27 @@ def test_harmonised_animal_label():
     row = clean[clean["upa"] == 1].iloc[0]
     assert row["label"] == "1" and row["label_h"] == "6" and row["animal_text"]
     assert log["harmonised_animal_codes"] == 1
+
+
+def test_prepare_ita_reference_and_exclusions():
+    from safetylens.data_prep import prepare_ita
+    ita = pd.DataFrame({
+        "id": [1, 2, 3, 4, 5, 6],
+        "establishment_id": [1, 1, 1, 2, 2, 2],
+        "case_number": ["a", "b", "b", "c", "d", "e"],
+        "date_of_incident": ["01/12/2023", "16JAN2024", "16JAN2024", "02/02/2023", "02/03/2023", "02/04/2023"],
+        "naics_code": [236220, 325100, 325100, 493110, 493110, 331110],
+        "new_nar_what_happened": ["Worker fell from ladder", "Dog bit the employee on leg",
+                                  "Dog bit the employee on leg", "", "Unknown event happened here", "Lifted heavy box"],
+        "new_nar_before_incident": ["climbing", None, None, "x", "y", "z"],
+        "new_nar_object_substance": ["ladder", "dog", "dog", "", "", "box"],
+        "event_code_pred": [42.0, 13.0, 13.0, 64.0, 99.0, None],
+    })
+    df, log = prepare_ita(ita)
+    assert log["excluded_empty_narrative"] == 1
+    assert log["excluded_duplicate_case"] == 1
+    assert log["excluded_nonclassifiable_event"] == 1
+    assert log["excluded_no_predicted_event"] == 1
+    assert list(df["ref_h"]) == ["4", "6"] and list(df["ref_div"]) == ["4", "1"]
+    assert df.loc[0, "text_full"] == "Worker fell from ladder climbing ladder"
+    assert list(df["year"]) == [2023, 2024]
