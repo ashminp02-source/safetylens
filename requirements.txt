@@ -1,0 +1,10 @@
+# Core – CPU only, installs on any laptop
+pandas>=2.1
+numpy>=1.26
+pyarrow>=14
+scikit-learn>=1.4
+matplotlib>=3.8
+plotly>=5.18
+streamlit>=1.32
+openpyxl>=3.1
+pytest>=8.0

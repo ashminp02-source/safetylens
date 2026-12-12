@@ -1,0 +1,9 @@
+# Deep learning – install AFTER requirements.txt.
+# 1) Install PyTorch with CUDA for the GTX 1650 Ti using the exact command from
+#    https://pytorch.org/get-started/locally/  (choose: Stable, your OS, Pip, Python, CUDA 12.x)
+#    Then verify with:  python scripts/check_env.py
+# 2) Then:
+ultralytics>=8.3
+transformers>=4.40
+sentence-transformers>=3.0
+faiss-cpu>=1.8
