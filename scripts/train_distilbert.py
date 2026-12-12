@@ -68,7 +68,8 @@ print(f"train {len(train):,} | val {len(val):,} | test {len(test):,}")
 tok = AutoTokenizer.from_pretrained(args.model)
 model = AutoModelForSequenceClassification.from_pretrained(
     args.model, num_labels=len(labels), id2label={i: names[lab] for lab, i in lab2id.items()},
-    label2id={names[lab]: i for lab, i in lab2id.items()}).to(device)
+    label2id={names[lab]: i for lab, i in lab2id.items()},
+    ignore_mismatched_sizes=True).to(device)  # new 7-class head even if the checkpoint had another one
 
 
 def batches(frame: pd.DataFrame, shuffle: bool):
