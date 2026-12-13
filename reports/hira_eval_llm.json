@@ -1,11 +1,12 @@
 {
   "judge": "llm",
   "agreement_with_human": {
-    "n_rows": 20,
-    "exact_%": 30.0,
-    "within_1_%": 90.0,
-    "binary_relevant_agree_%": 90.0,
-    "weighted_kappa": 0.030303030303030276,
+    "human_file": "hira_judgements.csv",
+    "n_rows": 41,
+    "exact_%": 34.1,
+    "within_1_%": 78.0,
+    "binary_relevant_agree_%": 78.0,
+    "weighted_kappa": 0.017310252996005304,
     "confusion_human_rows_llm_cols": [
       [
         0,
@@ -18,13 +19,13 @@
         0
       ],
       [
-        2,
-        12,
-        5
+        9,
+        18,
+        13
       ]
     ],
-    "mean_human": 1.95,
-    "mean_llm": 1.15
+    "mean_human": 1.975609756097561,
+    "mean_llm": 1.0975609756097562
   },
   "n_queries": 32,
   "results": {

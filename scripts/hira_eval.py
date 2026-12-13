@@ -72,11 +72,14 @@ j = pd.read_csv(JUDGE if args.judge == "human" else REPORTS / "hira_judgements_l
 agreement = None
 if args.judge == "llm":
     from sklearn.metrics import cohen_kappa_score, confusion_matrix
-    hum = pd.read_csv(JUDGE).set_index(["query_id", "doc_id"])["relevance"]
+    val = REPORTS / "hira_validation.csv"   # random 2 per query, judged by the human with the 2-question rule
+    hum_src = val if val.exists() and pd.read_csv(val)["relevance"].notna().any() else JUDGE
+    print(f"Human labels for agreement: {hum_src.name}")
+    hum = pd.read_csv(hum_src).set_index(["query_id", "doc_id"])["relevance"]
     both = j.set_index(["query_id", "doc_id"])["relevance"].to_frame("llm").join(hum.rename("human")).dropna()
     if len(both):
         a, b = both["human"].astype(int), both["llm"].astype(int)
-        agreement = {"n_rows": int(len(both)), "exact_%": round(100 * float((a == b).mean()), 1),
+        agreement = {"human_file": hum_src.name, "n_rows": int(len(both)), "exact_%": round(100 * float((a == b).mean()), 1),
                      "within_1_%": round(100 * float(((a - b).abs() <= 1).mean()), 1),
                      "binary_relevant_agree_%": round(100 * float(((a >= 1) == (b >= 1)).mean()), 1),
                      "weighted_kappa": float(cohen_kappa_score(a, b, weights="linear", labels=[0, 1, 2])),
@@ -148,7 +151,7 @@ for m in ("dense", "hybrid"):
         f"{met} {res[m][met]['delta_vs_tfidf']:+.3f} ({res[m][met]['delta_ci95'][0]:+.3f} to {res[m][met]['delta_ci95'][1]:+.3f})"
         for met in ["p@5", "ndcg@5", "mrr"]))
 if agreement:
-    L += ["", f"## Agreement of AI labels with human labels (n = {agreement['n_rows']} rows judged by both)", "",
+    L += ["", f"## Agreement of AI labels with human labels (n = {agreement['n_rows']} rows judged by both, {agreement['human_file']})", "",
           f"- Exact agreement {agreement['exact_%']}%; within one grade {agreement['within_1_%']}%; "
           f"relevant (≥1) vs not {agreement['binary_relevant_agree_%']}%; linear-weighted κ = {agreement['weighted_kappa']:.2f}.",
           f"- Mean grade: human {agreement['mean_human']:.2f}, AI {agreement['mean_llm']:.2f}.",

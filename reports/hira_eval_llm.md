@@ -13,11 +13,11 @@ Paired difference vs TF-IDF (same queries):
 - dense: p@5 +0.112 (+0.019 to +0.213); ndcg@5 +0.167 (+0.052 to +0.287); mrr +0.086 (-0.026 to +0.198)
 - hybrid: p@5 +0.138 (+0.050 to +0.237); ndcg@5 +0.162 (+0.082 to +0.245); mrr +0.096 (+0.021 to +0.185)
 
-## Agreement of AI labels with human labels (n = 20 rows judged by both)
+## Agreement of AI labels with human labels (n = 41 rows judged by both, hira_judgements.csv)
 
-- Exact agreement 30.0%; within one grade 90.0%; relevant (≥1) vs not 90.0%; linear-weighted κ = 0.03.
-- Mean grade: human 1.95, AI 1.15.
-- Confusion (rows = human 0/1/2, cols = AI 0/1/2): [[0, 0, 0], [0, 1, 0], [2, 12, 5]]
+- Exact agreement 34.1%; within one grade 78.0%; relevant (≥1) vs not 78.0%; linear-weighted κ = 0.02.
+- Mean grade: human 1.98, AI 1.10.
+- Confusion (rows = human 0/1/2, cols = AI 0/1/2): [[0, 0, 0], [0, 1, 0], [9, 18, 13]]
 - The AI judge saw only the query and narrative text (not the method mapping, not the human labels).
 
 Caveats: a single AI judge; its agreement with the human judge is reported above and is the basis for trusting it; pooled judgements (documents no method retrieved are unjudged); queries are task descriptions drafted with AI assistance and reviewed by the author (data/hira_queries.csv), not sampled from real HIRA worksheets.
