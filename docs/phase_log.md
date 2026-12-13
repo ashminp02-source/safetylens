@@ -162,3 +162,22 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   habit (the "2" button was first). Kept unchanged in reports/hira_judgements_practice_discarded.csv.
   App fixed (0/1/2 order, two-question rule on screen). Human validation redone on a 64-row random set
   (2 per query, reports/hira_validation.csv).
+- Validation pass (64 random rows): again 64/64 scored 2, including clearly unrelated pairs (e.g. masonry
+  scaffold fall for "changing work rolls on a rolling mill stand"). Human labels therefore cannot validate the
+  AI labels; agreement statistics are not reported as validation.
+
+### O4 – HIRA retrieval: DONE (AI-judged, not human-validated)
+- Corpus 106k distinct SIR narratives; retrievers TF-IDF, dense (all-MiniLM-L6-v2 + FAISS), hybrid (RRF).
+- 32 task queries (drafted with AI assistance, reviewed by the author); top-5 per method pooled (375 items),
+  relevance labelled by an AI judge (Claude) blind to method; reports/hira_eval_llm.md.
+
+| Method | Precision@5 (95% CI) | nDCG@5 | MRR |
+|---|---|---|---|
+| TF-IDF | 0.781 (0.675–0.875) | 0.593 | 0.867 |
+| Dense | 0.894 (0.812–0.956) | 0.760 | 0.953 |
+| Hybrid | 0.919 (0.856–0.969) | 0.754 | 0.964 |
+
+- Paired vs TF-IDF: hybrid P@5 +0.138 (+0.050 to +0.237), nDCG@5 +0.162 (+0.082 to +0.245); dense similar.
+  Hybrid chosen as default. Typical TF-IDF failure: word-sense matches (e.g. "liners" → tote/pan liners).
+- Limitation stated plainly: labels from a single AI judge; human validation attempted but produced no usable
+  discrimination. Treat as indicative, not as a human-validated retrieval benchmark.
