@@ -1,4 +1,4 @@
-# O4 – HIRA retrieval evaluation (AI-assisted judgements (Claude), validated against the author's human judgements)
+# O4 – HIRA retrieval evaluation (AI-assisted judgements (Claude) – not human-validated)
 
 32 of 32 queries fully judged; top-5 per method pooled and judged without method labels (2 = same task & mechanism, 1 = related, 0 = not useful). 95% CIs: bootstrap over queries.
 
@@ -19,5 +19,6 @@ Paired difference vs TF-IDF (same queries):
 - Mean grade: human 2.00, AI 1.27.
 - Confusion (rows = human 0/1/2, cols = AI 0/1/2): [[0, 0, 0], [0, 0, 0], [9, 29, 26]]
 - The AI judge saw only the query and narrative text (not the method mapping, not the human labels).
+- **The human labels gave the same grade to every row, so they do not discriminate and cannot validate the AI labels.** The AI-judged results above are therefore unvalidated.
 
-Caveats: a single AI judge; its agreement with the human judge is reported above and is the basis for trusting it; pooled judgements (documents no method retrieved are unjudged); queries are task descriptions drafted with AI assistance and reviewed by the author (data/hira_queries.csv), not sampled from real HIRA worksheets.
+Caveats: a single AI judge, not validated by a discriminating human judgement (see above); pooled judgements (documents no method retrieved are unjudged); queries are task descriptions drafted with AI assistance and reviewed by the author (data/hira_queries.csv), not sampled from real HIRA worksheets.

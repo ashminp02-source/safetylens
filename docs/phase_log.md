@@ -208,7 +208,13 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   HIRA corpus). → Even CPU-only, DistilBERT is fast enough for interactive use; a plant PC with ~4 GB free RAM
   would suffice for the dashboard (inferred from these measurements, not tested on such a PC).
 - Dashboard: Model Performance tab now shows the robustness table, challenge-set score and speed table.
-## Phase 10 – Report, repo, demo: PENDING
+## Phase 10 – Report, repo, demo: COMPLETE (pending author review)
+- `docs/report.md` (full report incl. limitations and ethics), `README.md` (results summary),
+  `docs/resume_bullets.md`, `docs/interview_qa.md` (27 Q&As), `docs/case_studies.md` (5 cases),
+  `docs/demo_script.md` (5-minute walk-through).
+- `reports/hira_eval_llm.md` wording corrected: the human labels did not discriminate, so the AI-judged results
+  are explicitly unvalidated (numbers unchanged).
+- All numbers taken from reports/; `reproduce.py --check` 16/16.
 
 ### O4 note – human relevance labels
 - First human pass (41 labels, C01–C04) discarded: 40/41 scored 2, including clearly unrelated items

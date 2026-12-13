@@ -38,7 +38,7 @@ ap.add_argument("step", choices=["pool", "score"])
 ap.add_argument("--tag", default="")
 ap.add_argument("--n-boot", type=int, default=2000)
 ap.add_argument("--judge", default="human", choices=["human", "llm"],
-                help="llm = reports/hira_judgements_llm.csv (AI-assisted labels, validated against human rows)")
+                help="llm = reports/hira_judgements_llm.csv (AI-assisted labels; agreement with human rows reported)")
 args = ap.parse_args()
 
 
@@ -136,7 +136,7 @@ for m in METHODS:
                                                      "unjudged_rows": int(missing),
                                                      "queries_total": int(len(complete))}, indent=2))
 title = ("blinded human judgements" if args.judge == "human" else
-         "AI-assisted judgements (Claude), validated against the author's human judgements")
+         "AI-assisted judgements (Claude) – not human-validated")
 L = [f"# O4 – HIRA retrieval evaluation ({title})", "",
      f"{len(queries)} of {len(complete)} queries fully judged; top-{K} per method pooled and judged without method labels "
      "(2 = same task & mechanism, 1 = related, 0 = not useful). 95% CIs: bootstrap over queries.", "",
@@ -157,8 +157,11 @@ if agreement:
           f"- Mean grade: human {agreement['mean_human']:.2f}, AI {agreement['mean_llm']:.2f}.",
           f"- Confusion (rows = human 0/1/2, cols = AI 0/1/2): {agreement['confusion_human_rows_llm_cols']}",
           "- The AI judge saw only the query and narrative text (not the method mapping, not the human labels)."]
+    if agreement["confusion_human_rows_llm_cols"] and sum(1 for r in agreement["confusion_human_rows_llm_cols"] if sum(r)) <= 1:
+        L += ["- **The human labels gave the same grade to every row, so they do not discriminate and cannot "
+              "validate the AI labels.** The AI-judged results above are therefore unvalidated."]
 judge_note = ("one human judge (the author)" if args.judge == "human" else
-              "a single AI judge; its agreement with the human judge is reported above and is the basis for trusting it")
+              "a single AI judge, not validated by a discriminating human judgement (see above)")
 L += ["", f"Caveats: {judge_note}; pooled judgements (documents no method retrieved are unjudged); "
       "queries are task descriptions drafted with AI assistance and reviewed by the author (data/hira_queries.csv), "
       "not sampled from real HIRA worksheets."]

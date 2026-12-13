@@ -1,53 +1,67 @@
 # SafetyLens
 
-AI-assisted hazard identification and data-driven risk prioritisation from real
-occupational severe-injury records, with a vision-based PPE compliance module.
+AI-assisted incident coding, hazard-identification support and data-derived risk prioritisation,
+built on open OSHA injury records.
 
-> **Status:** Phase 5 – development environment set up. No model results yet.
-> This is an academic prototype. It is not an industrially deployed system and
-> does not claim compliance with any safety standard.
+> **Status:** academic prototype (M.Tech, Safety Engineering & Analytics), validated offline against
+> OSHA's own codes. Not deployed, not certified, no claim of compliance with any standard. It does not replace
+> a competent person's hazard identification or risk assessment.
 
-## Modules
-| Module | Purpose | Data (all open) |
-|---|---|---|
-| 1. Incident auto-coder | Classify incident narratives into OIICS event/source categories | OSHA Severe Injury Reports (SIR) |
-| 2. HIRA assistant | Retrieve similar real incidents for a task description | OSHA SIR, ITA case detail |
-| 3. Risk matrix & trends | Rates per 200,000 hours worked × severity share | OSHA ITA 300A summary + SIR |
-| 4. PPE checker | Detect PPE / missing PPE in images and video | Ultralytics Construction-PPE, SH17 |
+## What it does
+| Module | What it does | Data (all open) | Headline result (test / evaluation) |
+|---|---|---|---|
+| Incident auto-coder | Codes a free-text incident narrative into one of 7 OIICS event divisions, with confidence and a human-review flag | OSHA Severe Injury Reports 2015–25 (106,827) | DistilBERT macro-F1 **0.920** (0.912–0.928) on 2024–25; TF-IDF 0.894; keyword rules 0.570 |
+| Transfer check | Same coder on everyday recordable cases | OSHA ITA case detail 2023–24 (1.44 M scored) | Cohen's κ **0.742** vs OSHA predicted codes – moderate, not validated for this use |
+| HIRA assistant | Finds similar past incidents for a task description and summarises their mechanisms, injuries, sources | SIR corpus (106,752 narratives) | Hybrid search P@5 **0.919** vs keyword 0.781 (32 queries, **AI-judged, not human-validated**) |
+| Risk matrix | Likelihood (cases / 200,000 h) × severity (days away per case) per sector × mechanism, with smoothing and CIs | ITA case detail + 300A hours (1.55 M cases) | Top cell warehousing × overexertion (29.8 days away / 200k h); transportation 2.8% of cases but 46% of deaths |
+| Dashboard | Streamlit app with all of the above | – | 8 tabs, runs on a laptop |
+| PPE checker | (planned add-on) | – | **not built** |
+
+## Key findings
+- **OSHA changed how it codes animal bites in 2024** (from Violence to Contact). Harmonising labels
+  raised macro-F1 by 0.034 before any deep learning.
+- **DistilBERT beats TF-IDF** by +0.026 macro-F1 (paired 95% CI +0.019 to +0.032; McNemar p = 7.6e-26).
+  At a 0.9 confidence threshold it auto-codes 93.3% of reports at 97.8% accuracy; the rest go to a human.
+- **Robust to typos and to British/Indian vocabulary, not to very short reports**: with only the first
+  12 words, macro-F1 falls to about 0.53 while the model stays confident (84% accuracy at ≥ 0.9).
+- **Frequent ≠ severe**: overexertion causes 42% of days away; transportation causes 46% of deaths.
+  A single days-away risk score under-ranks fatal hazards.
+
+Full write-up: [`docs/report.md`](docs/report.md). Phase-by-phase record: [`docs/phase_log.md`](docs/phase_log.md).
 
 ## Quick start
-Recommended (Windows / Anaconda – compiled packages come from conda, which avoids
-Smart App Control blocking pip-built DLLs):
+Windows / Anaconda (compiled packages from conda avoid Smart App Control blocking pip-built DLLs):
 ```bash
 conda env create -f environment.yml
 conda activate safetylens
-python scripts/check_env.py
 python -m pytest -q
-python scripts/inspect_data.py        # after placing data in data/raw/ (see data/README.md)
+```
+Download the OSHA files into `data/raw/` (see `data/README.md`), then:
+```bash
+python scripts/reproduce.py              # rebuild everything (add --with-bert-training to retrain DistilBERT, ~2.7 h on a GTX 1650 Ti)
+python scripts/reproduce.py --check      # compare reports with the recorded headline numbers
 python -m streamlit run app/streamlit_app.py
 ```
-Without conda: `python -m venv .venv`, activate it, then `python -m pip install -r requirements.txt`.
-
-Deep-learning packages (PyTorch with CUDA, Ultralytics, Transformers) are installed
-separately – see `requirements-dl.txt`.
+Deep-learning packages (PyTorch with CUDA, Transformers, sentence-transformers): `requirements-dl.txt`.
 
 ## Repository layout
 ```
-app/            Streamlit dashboard
-data/raw/       Downloaded source files (not committed to Git)
-data/processed/ Cleaned files (not committed)
-docs/           Phase log, data dictionary notes, report drafts
-models/         Trained weights (not committed)
-notebooks/      Exploratory analysis
-reports/        Figures and exported reports
-scripts/        Command-line utilities
-src/safetylens/ Python package (loading, features, models, risk)
-tests/          Unit tests
+app/            Streamlit dashboard (streamlit_app.py) and relevance-judging app (judge_app.py)
+data/           Raw/processed data (not committed), HIRA queries, robustness challenge set
+docs/           Report, phase log, architecture, interview prep, case studies, demo script
+models/         Trained models (not committed)
+reports/        Metrics (JSON/MD), figures, evaluation files
+scripts/        Pipeline: prepare → train → evaluate → risk matrix → HIRA → robustness → benchmark
+src/safetylens/ Package: data preparation, OIICS, evaluation, coder, HIRA retrieval, risk, perturbations
+tests/          Unit tests (26) incl. a check that committed reports match the recorded results
 ```
 
 ## Data sources and licences
-See `data/README.md`. OSHA data is US federal public data (federal-OSHA jurisdiction
-only). SH17 is CC BY-NC-SA 4.0 (non-commercial). Construction-PPE: see Ultralytics docs.
+OSHA Severe Injury Reports and Injury Tracking Application (ITA) data: US federal public data
+(federal-OSHA jurisdiction). Details and download links in `data/README.md`.
+Sentence encoder: sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0). DistilBERT: distilbert-base-uncased (Apache-2.0).
 
-## Results
-*To be filled in only with results actually obtained (Phase 9).*
+## Limitations (short)
+Labels are OSHA's own (ITA codes are OSHA predictions); trained on severe injuries only; US data, transfer to
+Indian plants untested; HIRA relevance judged by an AI because the human labelling attempt did not discriminate;
+risk-matrix mechanism from predicted codes. See `docs/report.md` §6.
