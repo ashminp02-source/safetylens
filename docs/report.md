@@ -2,6 +2,8 @@
 
 **Project report (academic prototype).** M.Tech, Safety Engineering & Analytics, IIT Kharagpur.
 
+Live demo (lite version): https://safetylens-demo.streamlit.app
+
 > **Status statement.** SafetyLens is an academic prototype, validated offline against OSHA's own codes.
 > It is not deployed in any plant, is not certified, and claims no compliance with any standard
 > (ISO 45001, IS 14489 or other). It does not replace a competent person's hazard identification or risk
@@ -111,7 +113,13 @@ machine-predicted code, so the result is **agreement (Cohen's κ), not accuracy*
 ### 4.5 Application (O6)
 Streamlit dashboard: Overview, Incident Auto-Coder (both models, word-level explanation for TF-IDF, review
 flag below 0.9), Risk Matrix (heatmap with metric switch, likelihood–severity scatter, table with CIs),
-HIRA Assistant, Model Performance, Incident Explorer, PPE (placeholder), About & Limitations.
+Your Reports (upload a CSV/Excel of one's own reports to code and search them, in memory only), HIRA Assistant,
+Model Performance, Incident Explorer, PPE (placeholder), About & Limitations.
+
+Lite online version (Streamlit Community Cloud, free tier): https://safetylens-demo.streamlit.app – TF-IDF
+auto-coder, keyword HIRA search, risk matrix, Your Reports and all result tables. DistilBERT and semantic search
+need PyTorch and larger files and run only in the full local version. The online demo is a demonstration of the
+prototype, not a deployment in any workplace.
 
 ## 5. Results
 
