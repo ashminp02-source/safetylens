@@ -69,3 +69,11 @@ def test_prepare_ita_reference_and_exclusions():
     assert list(df["ref_h"]) == ["4", "6"] and list(df["ref_div"]) == ["4", "1"]
     assert df.loc[0, "text_full"] == "Worker fell from ladder climbing ladder"
     assert list(df["year"]) == [2023, 2024]
+
+
+def test_harmonised_division_keeps_missing_codes_missing():
+    import numpy as np
+    from safetylens.data_prep import harmonised_division
+    out = harmonised_division(pd.Series([42.0, np.nan, 13.0, 1311.0, 64.0]))
+    assert out.iloc[1] is pd.NA
+    assert list(out.drop(index=1)) == ["4", "6", "6", "6"]

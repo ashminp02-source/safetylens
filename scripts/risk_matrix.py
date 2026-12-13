@@ -37,9 +37,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from safetylens.data_prep import ANIMAL_MAJOR_GROUP, HARMONISED_DIVISION  # noqa: E402
+from safetylens.data_prep import harmonised_division  # noqa: E402
 from safetylens.io import parse_dates  # noqa: E402
-from safetylens.oiics import EVENT_DIVISIONS, TARGET_SECTORS, sector_of, truncate  # noqa: E402
+from safetylens.oiics import EVENT_DIVISIONS, TARGET_SECTORS, sector_of  # noqa: E402
 from safetylens.paths import DATA_PROCESSED, REPORTS  # noqa: E402
 from safetylens.risk import (PER_HOURS, credibility_mean, gamma_poisson_shrink, levels,  # noqa: E402
                              poisson_bootstrap_ratio)
@@ -74,9 +74,8 @@ case = case[keep].copy()
 log["cases_used"] = len(case)
 
 case["sector"] = sector_of(case["naics_code"])
-div, mg = truncate(case["event_code_pred"], 1), truncate(case["event_code_pred"], 2)
-case["event"] = div.where(mg != ANIMAL_MAJOR_GROUP, HARMONISED_DIVISION)
-case.loc[~case["event"].isin([k for k in EVENT_DIVISIONS if k != "9"]), "event"] = "uncoded"
+case["event"] = harmonised_division(case["event_code_pred"]).astype(object)
+case.loc[~case["event"].isin([k for k in EVENT_DIVISIONS if k != "9"]).fillna(False).astype(bool), "event"] = "uncoded"
 log["cases_without_usable_event_code_%"] = round(100 * float((case["event"] == "uncoded").mean()), 1)
 case["days"] = case["dafw_num_away"].fillna(0).clip(lower=0, upper=args.days_cap)
 case.loc[case["incident_outcome"] != 2, "days"] = 0

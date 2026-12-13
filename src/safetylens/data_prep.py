@@ -21,6 +21,16 @@ TRAIN_END_YEAR = 2022
 VAL_YEAR = 2023
 
 
+def harmonised_division(codes: pd.Series) -> pd.Series:
+    """OIICS event code -> division, with animal major group 13 moved to division 6.
+
+    Missing codes stay <NA>. (A bare `div.where(mg != "13", "6")` turns missing codes into "6",
+    because the comparison is <NA> and `where` treats <NA> as False.)
+    """
+    div, mg = truncate(codes, 1), truncate(codes, 2)
+    return div.mask((mg == ANIMAL_MAJOR_GROUP).fillna(False), HARMONISED_DIVISION)
+
+
 def normalise_text(text: str) -> str:
     """Key for detecting duplicate narratives: lower case, collapsed whitespace and punctuation."""
     return re.sub(r"[^a-z0-9]+", " ", str(text).lower()).strip()
@@ -97,7 +107,6 @@ def prepare_ita(ita: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df["text"] = join(ITA_TEXT_PRIMARY)
     df["text_full"] = join(ITA_TEXT_FULL)
     df["ref_div"] = truncate(df["event_code_pred"], 1)
-    ref_mg = truncate(df["event_code_pred"], 2)
     df["sector"] = sector_of(df["naics_code"])
 
     steps = [
@@ -113,7 +122,7 @@ def prepare_ita(ita: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         log[f"excluded_{name}"] = int((keep & mask).sum())
         keep &= ~mask
     df = df[keep].copy()
-    df["ref_h"] = df["ref_div"].astype(str).where(ref_mg[keep] != ANIMAL_MAJOR_GROUP, HARMONISED_DIVISION)
+    df["ref_h"] = harmonised_division(df["event_code_pred"]).astype(str)
     df["text_key"] = df["text"].map(normalise_text)
     log["final_cases"] = len(df)
     cols = ["id", "year", "sector", "naics_code", "incident_outcome", "type_of_incident",
