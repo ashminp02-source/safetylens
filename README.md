@@ -66,7 +66,7 @@ Docker Spaces need a paid PRO plan.
 Each report gets a predicted event type, confidence and a review flag (confidence < 0.9 or fewer than 20 words →
 human), plus keyword search and a CSV download. Processed in memory only. The models were trained on US OSHA
 severe-injury reports – check them on a hand-coded sample of your own reports first, and do not upload
-confidential or personal data to a public Space.
+confidential or personal data to the public online demo.
 
 ## Repository layout
 ```
