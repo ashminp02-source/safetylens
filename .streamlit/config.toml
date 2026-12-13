@@ -1,2 +1,18 @@
 [browser]
 gatherUsageStats = false
+
+[client]
+# Hide the developer "Deploy" button and menu for viewers.
+toolbarMode = "viewer"
+
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#14171c"
+secondaryBackgroundColor = "#1d2229"
+textColor = "#e6e8eb"
+borderColor = "#2c333d"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+font = "sans-serif"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
