@@ -119,6 +119,17 @@ with st.sidebar:
                 "- OSHA ITA Form 300/301 case detail 2023–24")
     st.markdown("**Evaluation**")
     st.caption("Time split: train ≤ 2022 · tune 2023 · test 2024–25 (n = 18,533). Macro-F1 with bootstrap CIs.")
+    with st.expander("Deployment info"):
+        root = MODELS.parent
+        head = root / ".git" / "HEAD"
+        try:
+            ref = head.read_text().strip() if head.is_file() else "no .git folder"
+        except OSError as err:
+            ref = f"unreadable ({err})"
+        st.caption(f"Git HEAD: {ref.replace('ref: refs/heads/', 'branch ')}")
+        for folder in (MODELS, DATA_PROCESSED):
+            names = sorted(f.name for f in folder.iterdir()) if folder.is_dir() else ["(folder missing)"]
+            st.caption(f"{folder.relative_to(root)}/: " + (", ".join(names) or "(empty)"))
     st.divider()
     st.caption("Not a deployed or certified safety system. Does not replace a competent person's hazard "
                "identification or risk assessment. MIT licence.")
