@@ -166,7 +166,7 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   merges comma variants of OSHA titles ("Machinery, unspecified" / "Machinery unspecified").
 - Known display limits: "Other" sector dominates count-based views (it is the largest group); SIR
   `amputation` flag (any amputation reported) can exceed the share of reports whose primary nature code is amputation.
-## Phase 9 – Testing & evaluation: IN PROGRESS
+## Phase 9 – Testing & evaluation: COMPLETE
 - `scripts/robustness.py`: 5,000 test reports re-scored after typos (5%/15% of words), truncation (first
   12 words / first sentence), lower case without punctuation, British/Indian vocabulary
   (`src/safetylens/perturb.py`); paired bootstrap of Δ macro-F1, flip rate, auto-code share at 0.9.
@@ -176,7 +176,38 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
 - `scripts/reproduce.py`: all steps in order from raw data + `--check` of 16 headline numbers against
   `docs/expected_results.json`; `tests/test_results.py` runs the same check on the committed reports.
   Committed reports: 16/16 match.
-- Results: pending the author's run on the laptop.
+- Author's laptop run (2026-12-13): `reproduce.py --check` 16/16, pytest 26 passed.
+- Robustness (5,000 test reports; macro-F1, Δ vs clean with 95% CI):
+
+| Change | TF-IDF macro-F1 (Δ) | DistilBERT macro-F1 (Δ) | Flipped TF-IDF / BERT |
+|---|---|---|---|
+| clean | 0.896 | 0.916 | – |
+| typos 5% of words | 0.893 (−0.004, −0.012 to +0.004) | 0.906 (−0.010, −0.019 to −0.003) | 1.3% / 1.1% |
+| typos 15% of words | 0.875 (−0.022, −0.033 to −0.012) | 0.901 (−0.015, −0.025 to −0.004) | 2.8% / 2.6% |
+| first 12 words | 0.509 (−0.387) | 0.532 (−0.384) | 31.6% / 29.7% |
+| first sentence | 0.655 (−0.242) | 0.673 (−0.243) | 21.5% / 20.6% |
+| lower case, no punctuation | 0.896 (0.000 – TF-IDF already lower-cases) | 0.918 (+0.001) | 0.0% / 1.5% |
+| British/Indian vocabulary | 0.878 (−0.018, −0.028 to −0.009) | 0.917 (+0.000, −0.004 to +0.005) | 4.2% / 1.0% |
+
+  Findings: (1) both models tolerate typos (≤ 0.022 drop at 15% of words). (2) DistilBERT is insensitive to
+  the vocabulary swap, TF-IDF loses 0.018 – unseen words ("lorry", "dumper") carry no TF-IDF weight, while
+  sub-word pieces still help DistilBERT. 4,975/5,000 reports contained a replaced term, most likely because
+  "employee" (→ "worker") occurs in nearly every OSHA narrative, so this mostly tests that swap.
+  (3) Truncation is the real weakness and confidence does not drop enough: at ≥ 0.9 confidence DistilBERT
+  still auto-codes 64.7% of 12-word reports, at 84.4% accuracy (vs 97.8% on full text); TF-IDF 46.5% at
+  88.2%. DistilBERT is more over-confident on short text than TF-IDF. → Practical rule: route reports under
+  ~20 words to a human regardless of confidence (not yet implemented or validated).
+- Challenge set (30 items): TF-IDF 28/30, DistilBERT 28/30. Misses: X29 (vehicle collision → explosion;
+  OIICS transportation precedence) wrong by both with high confidence (Fire 1.00 / 0.97) – the models learn
+  surface cues, not OIICS precedence rules; X28 (fall after electric shock) DistilBERT → Fall 0.82;
+  X08 (H2S in tank) TF-IDF → Fire 0.87. 30 items = qualitative only.
+- Speed (Windows 10, 12-thread AMD CPU, GTX 1650 Ti): TF-IDF 0.83 ms per single report (14,794/s in batch;
+  the 0.06 ms in Phase 6 was the batch-amortised figure), 6.9 MB. DistilBERT 8.2 ms GPU / 33.3 ms CPU per
+  report, 153 / 28 reports/s in batch, 256 MB, 530 MB peak GPU memory. HIRA search over 106,752 reports:
+  TF-IDF 11 ms, dense 31 ms, hybrid 38 ms. Peak process memory 2.0 GB (includes the test data frame and the
+  HIRA corpus). → Even CPU-only, DistilBERT is fast enough for interactive use; a plant PC with ~4 GB free RAM
+  would suffice for the dashboard (inferred from these measurements, not tested on such a PC).
+- Dashboard: Model Performance tab now shows the robustness table, challenge-set score and speed table.
 ## Phase 10 – Report, repo, demo: PENDING
 
 ### O4 note – human relevance labels

@@ -242,6 +242,37 @@ with tabs[4]:
         st.subheader("HIRA retrieval (AI-judged relevance, 32 queries – not human-validated)")
         st.dataframe(pd.DataFrame([{"method": m, **{k: round(v["mean"], 3) for k, v in r.items()}}
                                    for m, r in hira["results"].items()]), hide_index=True)
+    rob = jload("robustness.json")
+    if rob:
+        st.subheader(f"Robustness – {rob['n_test_sample']:,} test reports re-scored after realistic text changes")
+        st.dataframe(pd.DataFrame([{"model": m, "variant": v, "macro_F1": round(r["macro_f1"], 3),
+                                    "Δ vs clean": round(r["delta_macro_f1"], 3),
+                                    "Δ CI": f"{r['delta_ci95'][0]:+.3f} to {r['delta_ci95'][1]:+.3f}",
+                                    "flipped_%": round(r["flip_vs_clean_%"], 1),
+                                    "auto-coded_%": round(r["auto_coded_%"], 1),
+                                    "auto accuracy_%": None if r["auto_accuracy_%"] is None else round(r["auto_accuracy_%"], 1)}
+                                   for m, vs in rob["perturbations"].items() for v, r in vs.items()]),
+                     hide_index=True, width="stretch")
+        st.caption("Challenge set (30 hand-written narratives, qualitative): "
+                   + "; ".join(f"{m} {c['correct']}/{c['n']}" for m, c in rob["challenge_set"].items())
+                   + ". Truncated reports lose information that the OSHA label was based on, so a drop is expected; "
+                     "the auto-code accuracy on them shows the 0.9 threshold is less reliable for very short reports.")
+    bench = jload("benchmark.json")
+    if bench:
+        st.subheader("Speed on the author's laptop")
+        rows = [{"component": "Auto-coder TF-IDF (CPU)", "single_ms": bench["tfidf_coder"]["single"]["median_ms"],
+                 "batch_per_s": bench["tfidf_coder"]["batch"]["reports_per_s"]}]
+        for dev, r in (bench.get("distilbert_coder") or {}).items():
+            if isinstance(r, dict) and "single" in r:
+                rows.append({"component": f"Auto-coder DistilBERT ({'GPU' if dev == 'cuda' else 'CPU'})",
+                             "single_ms": r["single"]["median_ms"], "batch_per_s": r["batch"]["reports_per_s"]})
+        for m in ("tfidf", "dense", "hybrid"):
+            if m in bench.get("hira", {}):
+                rows.append({"component": f"HIRA search ({m})", "single_ms": bench["hira"][m]["median_ms"],
+                             "batch_per_s": None})
+        st.dataframe(pd.DataFrame(rows).round(1), hide_index=True, width="stretch")
+        env = bench["environment"]
+        st.caption(f"{env['os']}, {env['cpu_count']} logical cores, GPU {env['gpu'] or 'none'}. Wall-clock medians.")
 
 # ------------------------------------------------------------------ Explorer
 with tabs[5]:
