@@ -125,6 +125,33 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   of 0.9 is the minimum safeguard. Not claimed as validated for ITA.
 - [ ] Manual review of reports/transfer_ita_disagreements.csv (who is right: model / reference / ambiguous).
 
+### O5 – Data-derived risk matrix (ITA case detail 2023–24): DONE
+- `scripts/risk_matrix.py` → reports/risk_matrix.md, risk_matrix_cells.csv (dashboard input), figures/risk_*.png.
+  Likelihood = cases / 200k h; severity = days away per case (cap 180); risk = days away / 200k h.
+  Empirical-Bayes (rates) and credibility (severity, k = 30) smoothing; 95% CIs by establishment bootstrap.
+- Bug found and fixed before interpretation: missing event codes had been harmonised to Contact
+  (`<NA>` comparison inside `where`). Shared `harmonised_division()` + regression test; only the first
+  O5 run was affected (O3 drops missing codes earlier). Visible from `cases_without_usable_event_code_%` = 0.0.
+- Data: 1,548,250 cases used (15,944 duplicates, 13,884 implausible hours, 1,505 incident year ≠ data year
+  excluded); 7.9% without a usable event code (kept in hours, not in cells); 154,077 establishment-years.
+- Checks: case detail holds 94.0% of the 300A recordables for the 101,130 matched establishment-years;
+  zero-case establishments (≥ 100 employees) are 11.2% of establishments but 1.6% of hours → the
+  denominator bias inflates rates only slightly.
+- Findings (smoothed; all CIs in the cells CSV):
+  - Share of all days away: overexertion 42%, falls 25%, contact 20%, transportation 6%.
+  - Top cell: warehousing × overexertion – 2.85 cases / 200k h (2.75–2.98), 29.8 days away / 200k h.
+  - Highest severity among common cells: construction × falls – 26.1 days away per case, 9 deaths.
+  - Metals / fabricated metal / cement × contact: highest-frequency group (≈ 2 cases / 200k h) but short
+    absences (6–7 days) → high-likelihood, low-severity corner.
+  - Transportation: few cases but the longest absences (27.6 days per case) and the most deaths
+    (146 in "Other" alone). **A days-away matrix under-ranks fatal, low-frequency hazards** – fatal risk is
+    reported separately and must be read alongside (same lesson as process safety vs personal safety).
+  - Quintile levels compress differences: e.g. primary metals × contact is L5 × S1 = 5 but 9th by days-away
+    rate. The continuous days-away rate is the better ranking; the 5×5 view is for communication.
+- CIs in the cells CSV are for raw values; smoothed points can sit near a CI edge for small cells
+  (e.g. chemical × falls 0.52 vs raw CI 0.39–0.57).
+- Assumptions still open: incident_outcome coding (Form 300 order assumed); event type = OSHA predicted code.
+
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
