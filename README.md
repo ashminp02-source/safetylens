@@ -14,7 +14,7 @@ built on open OSHA injury records.
 | Transfer check | Same coder on everyday recordable cases | OSHA ITA case detail 2023–24 (1.44 M scored) | Cohen's κ **0.742** vs OSHA predicted codes – moderate, not validated for this use |
 | HIRA assistant | Finds similar past incidents for a task description and summarises their mechanisms, injuries, sources | SIR corpus (106,752 narratives) | Hybrid search P@5 **0.919** vs keyword 0.781 (32 queries, **AI-judged, not human-validated**) |
 | Risk matrix | Likelihood (cases / 200,000 h) × severity (days away per case) per sector × mechanism, with smoothing and CIs | ITA case detail + 300A hours (1.55 M cases) | Top cell warehousing × overexertion (29.8 days away / 200k h); transportation 2.8% of cases but 46% of deaths |
-| Dashboard | Streamlit app with all of the above | – | 8 tabs, runs on a laptop |
+| Dashboard | Streamlit app with all of the above, plus **Your Reports**: upload a CSV/Excel of your own reports to code and search them | – | 9 tabs, runs on a laptop or as a Hugging Face Space |
 | PPE checker | (planned add-on) | – | **not built** |
 
 ## Key findings
@@ -44,6 +44,22 @@ python -m streamlit run app/streamlit_app.py
 ```
 Deep-learning packages (PyTorch with CUDA, Transformers, sentence-transformers): `requirements-dl.txt`.
 
+## Use it online (Hugging Face Space)
+The models are not in Git, so the Space is built from your trained artefacts:
+```bash
+pip install huggingface_hub
+hf auth login                                   # token with write access (huggingface.co → Settings → Access Tokens)
+python scripts/make_space.py --push <hf-user>/safetylens
+```
+`--lite` leaves out DistilBERT and semantic search (smaller); `--private` keeps the Space private.
+
+## Use it on your own reports
+"Your Reports" tab: upload a CSV or Excel file (one report per row, one column with the description).
+Each report gets a predicted event type, confidence and a review flag (confidence < 0.9 or fewer than 20 words →
+human), plus keyword search and a CSV download. Processed in memory only. The models were trained on US OSHA
+severe-injury reports – check them on a hand-coded sample of your own reports first, and do not upload
+confidential or personal data to a public Space.
+
 ## Repository layout
 ```
 app/            Streamlit dashboard (streamlit_app.py) and relevance-judging app (judge_app.py)
@@ -57,6 +73,7 @@ tests/          Unit tests (26) incl. a check that committed reports match the r
 ```
 
 ## Data sources and licences
+Code: MIT licence (`LICENSE`).
 OSHA Severe Injury Reports and Injury Tracking Application (ITA) data: US federal public data
 (federal-OSHA jurisdiction). Details and download links in `data/README.md`.
 Sentence encoder: sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0). DistilBERT: distilbert-base-uncased (Apache-2.0).

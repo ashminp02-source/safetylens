@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Hugging Face Space build folder (scripts/make_space.py)
+space_build/

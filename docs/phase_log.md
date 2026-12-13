@@ -241,3 +241,11 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   Hybrid chosen as default. Typical TF-IDF failure: word-sense matches (e.g. "liners" → tote/pan liners).
 - Limitation stated plainly: labels from a single AI judge; human validation attempted but produced no usable
   discrimination. Treat as indicative, not as a human-validated retrieval benchmark.
+
+## After Phase 10 – sharing
+- MIT licence added (author's choice).
+- Dashboard tab "Your Reports" (`src/safetylens/batch.py`): upload CSV/Excel, batch coding with review flag
+  (confidence < 0.9 or < 20 words → human; the 20-word rule follows the Phase 9 finding and is not validated),
+  keyword search within the upload, CSV download. Tested with unit tests and a browser run on synthetic data.
+- `scripts/make_space.py`: packages app + artefacts for a Hugging Face Space (Docker), versions pinned to the
+  author's environment; `--push` uploads. Not yet published.

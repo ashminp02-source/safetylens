@@ -63,11 +63,12 @@ def retriever(dense: bool):
     return load_retriever(dense=dense)
 
 
-tabs = st.tabs(["Overview", "Incident Auto-Coder", "Risk Matrix", "HIRA Assistant",
-                "Model Performance", "Incident Explorer", "PPE Checker", "About & Limitations"])
+TAB_NAMES = ["Overview", "Incident Auto-Coder", "Your Reports", "Risk Matrix", "HIRA Assistant",
+             "Model Performance", "Incident Explorer", "PPE Checker", "About & Limitations"]
+T = dict(zip(TAB_NAMES, st.tabs(TAB_NAMES)))
 
 # ------------------------------------------------------------------ Overview
-with tabs[0]:
+with T["Overview"]:
     bert, tf, ita, cmp_ = (jload("distilbert_harmonised_metrics.json"), jload("baseline_harmonised_metrics.json"),
                            jload("transfer_ita.json"), jload("model_comparison.json"))
     c = st.columns(4)
@@ -94,7 +95,7 @@ with tabs[0]:
 """)
 
 # ------------------------------------------------------------------ Auto-coder
-with tabs[1]:
+with T["Incident Auto-Coder"]:
     pipe = tfidf_model()
     if pipe is None:
         missing("TF-IDF model", "python scripts/train_baseline.py --label label_h --c-grid 8 16 32 64 --tag harmonised")
@@ -137,8 +138,87 @@ with tabs[1]:
         st.caption("Trained on OSHA Severe Injury Reports 2015–2022. On everyday (non-severe) recordables "
                    "agreement drops (κ ≈ 0.74) – e.g. needlesticks and repetitive-motion injuries are under-represented.")
 
+# ------------------------------------------------------------------ Your reports (upload)
+with T["Your Reports"]:
+    from safetylens.batch import MIN_WORDS, code_reports, guess_text_column, read_reports, search_own
+    from safetylens.coder import predict_bert_batch
+
+    st.markdown("Code and search **your own incident or near-miss reports**: upload a CSV or Excel file with one "
+                "report per row and a column containing the description of what happened.")
+    st.warning("Do not upload confidential or personal data to a public online demo – remove names and IDs, or run "
+               "SafetyLens on your own computer. The file is processed in memory for this session only and is not "
+               "stored. The models were trained on US OSHA severe-injury reports: check them against a hand-coded "
+               "sample of your reports before relying on them.")
+    template = pd.DataFrame({"date": ["2026-01-05", "2026-01-09", "2026-01-12"],
+                             "department": ["Kiln", "Packing", "Dispatch"],
+                             "description": ["While clearing a jam on the clinker conveyor the fitter's glove was caught "
+                                             "in the tail pulley and his finger was crushed.",
+                                             "Packer felt sharp pain in lower back while lifting 50 kg cement bags "
+                                             "onto the truck for the whole shift.",
+                                             "Loader reversing in the yard struck a helper who was walking behind it."]})
+    st.download_button("Download an example file (CSV)", template.to_csv(index=False).encode("utf-8"),
+                       "safetylens_example_reports.csv", "text/csv")
+    up = st.file_uploader("Upload reports (.csv or .xlsx, up to 20,000 rows)", type=["csv", "xlsx"])
+    pipe = tfidf_model()
+    if up is not None and pipe is None:
+        missing("TF-IDF model", "python scripts/train_baseline.py --label label_h --c-grid 2 8 32 64 --tag harmonised")
+    elif up is not None:
+        try:
+            raw = read_reports(up.getvalue(), up.name)
+        except Exception as e:  # unreadable file, too many rows
+            st.error(f"Could not read the file: {e}")
+            raw = None
+        if raw is not None and len(raw.columns):
+            cols = list(raw.columns)
+            text_col = st.selectbox("Column with the incident description", cols,
+                                    index=cols.index(guess_text_column(raw)))
+            use_b = st.checkbox("Use DistilBERT (more accurate; slower without a GPU)", value=False, key="up_bert")
+            if st.button("Code reports", type="primary"):
+                fn = None
+                if use_b:
+                    b = bert_model()
+                    if b is None:
+                        st.info("DistilBERT not available here – using TF-IDF.")
+                    else:
+                        fn = lambda texts: predict_bert_batch(b, texts)  # noqa: E731
+                with st.spinner(f"Coding {len(raw):,} reports…"):
+                    st.session_state["coded"] = (up.name, text_col, code_reports(raw, text_col, pipe, fn))
+            coded = st.session_state.get("coded")
+            if coded and coded[0] == up.name and coded[1] == text_col:
+                res = coded[2]
+                n = len(res)
+                auto = (res["review"] != "send to human").sum()
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Reports", f"{n:,}")
+                c2.metric("Auto-coded (conf ≥ 0.9, ≥ 20 words)", f"{100 * auto / n:.0f}%")
+                c3.metric("Sent to a human", f"{100 * (n - auto) / n:.0f}%")
+                st.caption(f"Model: {res['model'].iloc[0]}. Reports under {MIN_WORDS} words always go to a human "
+                           "(Phase 9: short reports are coded with misplaced confidence).")
+                dist = res["predicted_event"].value_counts().rename_axis("event").reset_index(name="reports")
+                st.plotly_chart(px.bar(dist, x="reports", y="event", orientation="h")
+                                .update_layout(height=320, yaxis={"categoryorder": "total ascending"},
+                                               margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+                show = st.radio("Show", ["all", "send to human", "auto-code (audit sample)"], horizontal=True)
+                view = res if show == "all" else res[res["review"] == show]
+                first = [text_col, "predicted_event", "confidence", "review", "review_reason", "words"]
+                st.dataframe(view[first + [c for c in view.columns if c not in first]], hide_index=True,
+                             width="stretch")
+                st.download_button("Download coded reports (CSV)", res.to_csv(index=False).encode("utf-8"),
+                                   "safetylens_coded_reports.csv", "text/csv")
+                st.subheader("Search your reports")
+                q = st.text_input("Task or keywords, e.g. 'conveyor cleaning'", key="own_q")
+                if q.strip():
+                    hits = search_own(res[text_col], q)
+                    if hits.empty:
+                        st.write("No matching reports.")
+                    for _, h in hits.iterrows():
+                        r = res.loc[h["row"]]
+                        st.markdown(f"- *{r['predicted_event'] or '–'}* – {h['text']}")
+    else:
+        st.info("No file uploaded. Try the example file above.")
+
 # ------------------------------------------------------------------ Risk matrix
-with tabs[2]:
+with T["Risk Matrix"]:
     p = REPORTS / "risk_matrix_cells.csv"
     if not p.exists():
         missing("Risk matrix", "python scripts/risk_matrix.py")
@@ -168,7 +248,7 @@ with tabs[2]:
                    "Levels are quintiles within these data, not a standard's scale.")
 
 # ------------------------------------------------------------------ HIRA
-with tabs[3]:
+with T["HIRA Assistant"]:
     if not (DATA_PROCESSED / "hira_corpus.parquet").exists():
         missing("HIRA index", "python scripts/build_hira_index.py")
     else:
@@ -206,7 +286,7 @@ with tabs[3]:
                        "Retrieval quality: hybrid P@5 0.92 vs keyword 0.78 (AI-judged relevance, not human-validated).")
 
 # ------------------------------------------------------------------ Model performance
-with tabs[4]:
+with T["Model Performance"]:
     rows = []
     for f, key, name in [("baseline_harmonised_metrics.json", "keyword_rules", "Keyword rules"),
                          ("baseline_metrics.json", "tfidf_logreg", "TF-IDF + LR (original labels)"),
@@ -275,7 +355,7 @@ with tabs[4]:
         st.caption(f"{env['os']}, {env['cpu_count']} logical cores, GPU {env['gpu'] or 'none'}. Wall-clock medians.")
 
 # ------------------------------------------------------------------ Explorer
-with tabs[5]:
+with T["Incident Explorer"]:
     p = DATA_PROCESSED / "hira_corpus.parquet"
     if not p.exists():
         missing("Narrative corpus", "python scripts/build_hira_index.py")
@@ -301,12 +381,12 @@ with tabs[5]:
                      hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------ PPE
-with tabs[6]:
+with T["PPE Checker"]:
     st.info("PPE detection (YOLO on open construction-PPE datasets) is a planned add-on module (objective O7) "
             "and has not been built yet.")
 
 # ------------------------------------------------------------------ About
-with tabs[7]:
+with T["About & Limitations"]:
     st.markdown("""
 **Data** – OSHA Severe Injury Reports 2015–2025; OSHA ITA Form 300A summaries and Form 300/301 case detail 2023–24.
 All public.
