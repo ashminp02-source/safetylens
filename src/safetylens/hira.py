@@ -112,8 +112,13 @@ class HiraRetriever:
     @staticmethod
     def summarise(hits: pd.DataFrame, n_examples: int = 5) -> dict:
         def top(col, n=3):
-            vc = hits[col].dropna().value_counts()
-            return [{"name": str(i), "share_%": round(100 * v / len(hits), 1)} for i, v in vc.head(n).items()]
+            # OSHA titles vary in spacing/hyphens for the same code ("truck-powered" vs " truck powered"):
+            # count by a normalised key, display the most common spelling.
+            s = hits[col].dropna().astype(str).str.strip()
+            key = s.str.lower().str.replace(r"[\s\-]+", " ", regex=True)
+            label = s.groupby(key).agg(lambda x: x.value_counts().index[0])
+            vc = key.value_counts()
+            return [{"name": label[i], "share_%": round(100 * v / len(hits), 1)} for i, v in vc.head(n).items()]
         return {
             "n_similar_reports": int(len(hits)),
             "event_types": top("event_name", 4),

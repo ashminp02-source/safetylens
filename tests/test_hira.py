@@ -48,3 +48,12 @@ def test_search_methods_and_summary():
     assert (hits["sector"] == "Construction").all()
     s = r.summarise(r.search("conveyor", "hybrid", k=4, depth=4))
     assert s["n_similar_reports"] == 4 and abs(s["amputation_%"] - 25.0) < 1e-9
+
+
+def test_summary_merges_title_spelling_variants():
+    hits = pd.DataFrame({"event_name": "x", "nature_title": "n", "part_title": "p",
+                         "source_title": ["Forklift, platform truck-powered", " Forklift, platform truck powered",
+                                          "Forklift, platform truck-powered", "Ladder"],
+                         "hospitalized": True, "amputation": False, "text": "t"})
+    src = HiraRetriever.summarise(hits)["sources"]
+    assert src[0] == {"name": "Forklift, platform truck-powered", "share_%": 75.0}
