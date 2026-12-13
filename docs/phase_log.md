@@ -155,3 +155,10 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
 ## Phase 8 – Application & dashboard: PENDING
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
+
+### O4 note – human relevance labels
+- First human pass (41 labels, C01–C04) discarded: 40/41 scored 2, including clearly unrelated items
+  (e.g. a golf-course snake bite for "changing ball mill liners") → no discrimination; likely button-position
+  habit (the "2" button was first). Kept unchanged in reports/hira_judgements_practice_discarded.csv.
+  App fixed (0/1/2 order, two-question rule on screen). Human validation redone on a 64-row random set
+  (2 per query, reports/hira_validation.csv).
