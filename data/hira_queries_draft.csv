@@ -1,0 +1,31 @@
+query_id,sector,query
+C01,Cement & concrete products,Clearing a blocked chute below the preheater cyclone
+C02,Cement & concrete products,Replacing the belt on a clinker conveyor
+C03,Cement & concrete products,Cleaning inside a ready-mix concrete drum
+C04,Cement & concrete products,Changing liners inside a ball mill
+C05,Cement & concrete products,Stripping precast concrete forms with an overhead crane
+S01,Primary metals (incl. steel),Tapping molten metal from an electric arc furnace
+S02,Primary metals (incl. steel),Changing work rolls on a rolling mill stand
+S03,Primary metals (incl. steel),Rigging and lifting steel coils with an overhead crane
+S04,Primary metals (incl. steel),Removing scrap jammed in a shredder or baler
+S05,Primary metals (incl. steel),Skimming dross from a molten aluminium pot
+F01,Fabricated metal products,Operating a mechanical power press with manual part feeding
+F02,Fabricated metal products,Grinding weld seams with an angle grinder
+F03,Fabricated metal products,Bending sheet metal on a press brake
+M01,Motor vehicles & parts,Clearing a jam on a robotic welding cell
+M02,Motor vehicles & parts,Maintenance on a stamping press die change
+M03,Motor vehicles & parts,Installing heavy parts on a moving assembly line
+H01,Chemical manufacturing,Opening a flange on a pipeline that held caustic or acid
+H02,Chemical manufacturing,Entering a reactor vessel for cleaning (confined space)
+H03,Chemical manufacturing,Transferring flammable solvent between drums
+H04,Chemical manufacturing,Responding to an ammonia leak in a refrigeration system
+H05,Chemical manufacturing,Sampling hot process liquid from a reactor
+W01,Warehousing & storage,Forklift loading a trailer at a dock without a wheel chock
+W02,Warehousing & storage,Picking orders from high racking using an order picker
+W03,Warehousing & storage,Manually lifting heavy boxes onto a pallet
+W04,Warehousing & storage,Clearing a jam on a conveyor sortation system
+W05,Warehousing & storage,Pedestrian walking in forklift traffic aisles
+K01,Construction,Working on a roof without fall protection
+K02,Construction,Excavating a trench for a water line
+K03,Construction,Erecting and dismantling scaffolding
+K04,Construction,Working near overhead power lines with a boom lift
