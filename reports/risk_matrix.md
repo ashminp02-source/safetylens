@@ -12,7 +12,7 @@ Likelihood = cases per 200,000 h; severity = days away per case (capped at 180);
 | excluded_duplicate_case | 15,944 |
 | excluded_implausible_hours | 13,884 |
 | cases_used | 1,548,250 |
-| cases_without_usable_event_code_% | 0.0 |
+| cases_without_usable_event_code_% | 7.9 |
 | units_establishment_years | 154,077 |
 | units_with_inconsistent_hours | 0 |
 | 300A_estabs_100plus_zero_case_share_% | 11.2 |
@@ -29,16 +29,16 @@ Likelihood = cases per 200,000 h; severity = days away per case (capped at 180);
 | 3 | Motor vehicles & parts | Overexertion | 19,567 | 1.31 (1.13–1.48) | 14.2 (12.0–16.0) | 18.6 (14.2–22.8) | 30.3% | 0 | 15 |
 | 4 | Construction | Falls | 3,881 | 0.69 (0.64–0.75) | 26.1 (24.2–28.3) | 18.0 (16.1–20.2) | 46.0% | 9 | 20 |
 | 5 | Cement & concrete products | Falls | 722 | 0.86 (0.78–0.96) | 19.4 (16.4–22.0) | 16.6 (14.3–19.9) | 40.6% | 0 | 16 |
-| 6 | Cement & concrete products | Contact | 1,820 | 2.16 (2.05–2.37) | 7.6 (6.4–9.0) | 16.4 (14.4–19.6) | 26.4% | 5 | 10 |
-| 7 | Warehousing & storage | Contact | 32,272 | 1.44 (1.39–1.48) | 10.6 (9.9–11.1) | 15.2 (14.1–16.2) | 34.3% | 4 | 10 |
-| 8 | Other | Falls | 210,943 | 0.76 (0.70–0.79) | 19.4 (19.1–19.7) | 14.6 (13.4–15.4) | 45.5% | 42 | 16 |
-| 9 | Primary metals (incl. steel) | Contact | 6,164 | 2.16 (2.03–2.32) | 6.5 (5.9–7.2) | 14.0 (12.6–15.7) | 23.8% | 5 | 5 |
-| 10 | Other | Contact | 470,818 | 1.69 (1.56–1.77) | 8.2 (8.0–8.4) | 13.8 (12.7–14.7) | 27.9% | 155 | 10 |
-| 11 | Construction | Contact | 9,248 | 1.65 (1.55–1.75) | 8.3 (7.5–9.0) | 13.7 (12.1–15.2) | 25.8% | 6 | 10 |
-| 12 | Fabricated metal products | Contact | 15,811 | 2.07 (2.01–2.14) | 6.5 (6.1–6.8) | 13.4 (12.6–14.3) | 24.6% | 6 | 5 |
-| 13 | Cement & concrete products | Overexertion | 758 | 0.92 (0.82–1.01) | 13.8 (11.6–16.3) | 12.7 (10.4–15.4) | 31.4% | 0 | 12 |
-| 14 | Chemical manufacturing | Falls | 178 | 0.52 (0.39–0.57) | 23.2 (15.3–31.8) | 12.0 (6.9–16.4) | 50.0% | 0 | 15 |
-| 15 | Warehousing & storage | Falls | 13,093 | 0.58 (0.56–0.60) | 19.3 (18.3–20.2) | 11.3 (10.4–12.1) | 41.8% | 1 | 16 |
+| 6 | Other | Falls | 210,943 | 0.76 (0.70–0.79) | 19.4 (19.1–19.7) | 14.6 (13.4–15.4) | 45.5% | 42 | 16 |
+| 7 | Cement & concrete products | Contact | 1,685 | 1.97 (1.90–2.22) | 7.1 (6.1–8.4) | 14.0 (12.1–17.2) | 25.5% | 5 | 10 |
+| 8 | Warehousing & storage | Contact | 28,809 | 1.28 (1.24–1.32) | 10.3 (9.6–10.8) | 13.2 (12.1–14.0) | 34.0% | 2 | 10 |
+| 9 | Primary metals (incl. steel) | Contact | 5,853 | 2.04 (1.94–2.20) | 6.4 (5.8–7.1) | 13.0 (11.8–14.6) | 23.9% | 4 | 5 |
+| 10 | Cement & concrete products | Overexertion | 758 | 0.92 (0.82–1.01) | 13.8 (11.6–16.3) | 12.7 (10.4–15.4) | 31.4% | 0 | 12 |
+| 11 | Fabricated metal products | Contact | 15,007 | 1.97 (1.92–2.03) | 6.3 (5.9–6.7) | 12.3 (11.6–13.3) | 24.5% | 4 | 5 |
+| 12 | Chemical manufacturing | Falls | 178 | 0.52 (0.39–0.57) | 23.2 (15.3–31.8) | 12.0 (6.9–16.4) | 50.0% | 0 | 15 |
+| 13 | Construction | Contact | 8,630 | 1.54 (1.44–1.64) | 7.8 (7.0–8.5) | 12.0 (10.6–13.4) | 25.0% | 3 | 10 |
+| 14 | Warehousing & storage | Falls | 13,093 | 0.58 (0.56–0.60) | 19.3 (18.3–20.2) | 11.3 (10.4–12.1) | 41.8% | 1 | 16 |
+| 15 | Other | Contact | 355,667 | 1.27 (1.17–1.34) | 8.4 (8.2–8.6) | 10.8 (9.8–11.4) | 30.9% | 64 | 10 |
 
 Cells with < 30 cases (not levelled): Chemical manufacturing · Transportation (11), Chemical manufacturing · Violence (4), Cement & concrete products · Violence (8), Cement & concrete products · Fires (11), Primary metals (incl. steel) · Violence (15), Chemical manufacturing · Fires (1), Warehousing & storage · Fires (13)
 

@@ -5,7 +5,7 @@
   "excluded_duplicate_case": 15944,
   "excluded_implausible_hours": 13884,
   "cases_used": 1548250,
-  "cases_without_usable_event_code_%": 0.0,
+  "cases_without_usable_event_code_%": 7.9,
   "units_establishment_years": 154077,
   "units_with_inconsistent_hours": 0,
   "300A_estabs_100plus_zero_case_share_%": 11.2,
