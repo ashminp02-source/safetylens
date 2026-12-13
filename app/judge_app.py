@@ -31,9 +31,21 @@ st.info(row["narrative"])
 st.write("**Would this past incident help write the risk assessment for this task?**")
 
 
+def write(frame: pd.DataFrame) -> None:
+    try:
+        frame.to_csv(FILE, index=False)
+    except PermissionError:
+        st.session_state["locked"] = True
+
+
 def save(score: str) -> None:
     df.loc[i, "relevance"] = score
-    df.to_csv(FILE, index=False)
+    write(df)
+
+
+if st.session_state.pop("locked", False):
+    st.error("Could not save: the file is open in another program (usually Excel). "
+             "Close Excel completely, then click your answer again.")
 
 
 c2, c1, c0 = st.columns(3)
@@ -45,6 +57,6 @@ if done:
     last = df.index[df["relevance"].notna() & (df["relevance"].str.strip() != "")][-1]
     if st.button("↩ Undo last answer"):
         df.loc[last, "relevance"] = pd.NA
-        df.to_csv(FILE, index=False)
+        write(df)
         st.rerun()
 st.caption("Unsure between two answers? Choose the lower one.")
