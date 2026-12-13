@@ -152,13 +152,20 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   (e.g. chemical × falls 0.52 vs raw CI 0.39–0.57).
 - Assumptions still open: incident_outcome coding (Form 300 order assumed); event type = OSHA predicted code.
 
-## Phase 8 – Application & dashboard: IN PROGRESS
+## Phase 8 – Application & dashboard: COMPLETE
 - `app/streamlit_app.py`: Overview (headline metrics from reports/*.json), Incident Auto-Coder (TF-IDF with
   word-level explanation; optional DistilBERT; review flag below 0.9 confidence), Risk Matrix (heatmap,
   likelihood–severity scatter, table with CIs), HIRA Assistant (hybrid/dense/TF-IDF search + summary),
   Model Performance, Incident Explorer, PPE (placeholder – O7 not built), About & Limitations.
 - Verified in the build container with Streamlit's AppTest on synthetic artefacts: all tabs render without
-  exceptions; DistilBERT path and missing-artefact fallbacks exercised. Pending: run on the real artefacts (user laptop).
+  exceptions; DistilBERT path and missing-artefact fallbacks exercised.
+- Run by the author on the real artefacts (laptop, 2026-12): all eight tabs render. Checks: forklift/trailer
+  narrative → Transportation from both models; Deaths view highlights transportation (146 in "Other");
+  HIRA query "Replacing the belt on a clinker conveyor" → top hits are belt-replacement caught-in amputations.
+- Fixes from that run: same review flag/display for both models; deaths shown as integers; HIRA summary
+  merges comma variants of OSHA titles ("Machinery, unspecified" / "Machinery unspecified").
+- Known display limits: "Other" sector dominates count-based views (it is the largest group); SIR
+  `amputation` flag (any amputation reported) can exceed the share of reports whose primary nature code is amputation.
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
 

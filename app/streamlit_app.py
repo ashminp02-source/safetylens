@@ -148,7 +148,7 @@ with tabs[2]:
                    "Days away per case (severity)": "severity_eb", "Deaths (count)": "deaths"}
         m = st.radio("Show", list(metrics), horizontal=True)
         piv = cells.pivot(index="sector", columns="event", values=metrics[m])
-        st.plotly_chart(px.imshow(piv, text_auto=".1f", color_continuous_scale="Reds", aspect="auto")
+        st.plotly_chart(px.imshow(piv, text_auto=".0f" if metrics[m] == "deaths" else ".1f", color_continuous_scale="Reds", aspect="auto")
                         .update_layout(height=420, margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
         rel = cells[cells["reliable"]]
         st.plotly_chart(px.scatter(rel, x="rate_eb", y="severity_eb", size="days_rate_eb", color="event",

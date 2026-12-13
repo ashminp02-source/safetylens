@@ -57,3 +57,12 @@ def test_summary_merges_title_spelling_variants():
                          "hospitalized": True, "amputation": False, "text": "t"})
     src = HiraRetriever.summarise(hits)["sources"]
     assert src[0] == {"name": "Forklift, platform truck-powered", "share_%": 75.0}
+
+
+def test_summary_merges_comma_variants():
+    hits = pd.DataFrame({"event_name": "x", "nature_title": "n", "part_title": "p",
+                         "source_title": ["Machinery, unspecified", "Machinery unspecified",
+                                          "Machinery, unspecified", "Ladder"],
+                         "hospitalized": True, "amputation": False, "text": "t"})
+    src = HiraRetriever.summarise(hits)["sources"]
+    assert src[0] == {"name": "Machinery, unspecified", "share_%": 75.0}

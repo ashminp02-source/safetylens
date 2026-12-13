@@ -112,10 +112,11 @@ class HiraRetriever:
     @staticmethod
     def summarise(hits: pd.DataFrame, n_examples: int = 5) -> dict:
         def top(col, n=3):
-            # OSHA titles vary in spacing/hyphens for the same code ("truck-powered" vs " truck powered"):
+            # OSHA titles vary in spacing/hyphens/commas for the same code ("truck-powered" vs " truck powered",
+            # "Machinery, unspecified" vs "Machinery unspecified"):
             # count by a normalised key, display the most common spelling.
             s = hits[col].dropna().astype(str).str.strip()
-            key = s.str.lower().str.replace(r"[\s\-]+", " ", regex=True)
+            key = s.str.lower().str.replace(r"[^0-9a-z]+", " ", regex=True).str.strip()
             label = s.groupby(key).agg(lambda x: x.value_counts().index[0])
             vc = key.value_counts()
             return [{"name": label[i], "share_%": round(100 * v / len(hits), 1)} for i, v in vc.head(n).items()]
