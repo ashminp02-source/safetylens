@@ -249,3 +249,7 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   keyword search within the upload, CSV download. Tested with unit tests and a browser run on synthetic data.
 - `scripts/make_space.py`: packages app + artefacts for a Hugging Face Space (Docker), versions pinned to the
   author's environment; `--push` uploads. Not yet published.
+- Hugging Face Docker Spaces turned out to require a paid PRO plan (402 on create; nothing uploaded).
+  Chosen instead: free Streamlit Community Cloud "lite" version (`deploy` branch via
+  `scripts/make_deploy_branch.py`, `app/requirements.txt`, app auto-detects missing DistilBERT/semantic
+  files and offers TF-IDF only) + a recorded demo video of the full version.

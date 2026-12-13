@@ -3,6 +3,7 @@
 Every tab reads artefacts produced by the scripts (models/, reports/, data/processed/). A tab whose
 inputs are missing says which script to run instead of failing.
 """
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -21,6 +22,15 @@ st.title("SafetyLens – Industrial Safety Intelligence")
 st.caption("Academic prototype built on open OSHA data (Severe Injury Reports, ITA Forms 300A/300/301). "
            "Models are validated offline against OSHA's own codes; this is not a deployed or certified "
            "safety system and does not replace a competent person's hazard identification or risk assessment.")
+
+
+# Full version (laptop) vs lite online version (no DistilBERT / no semantic search files or packages).
+BERT_OK = (MODELS / "distilbert_harmonised").exists() and importlib.util.find_spec("torch") is not None
+DENSE_OK = ((MODELS / "hira_emb.npy").exists()
+            and importlib.util.find_spec("sentence_transformers") is not None)
+if not (BERT_OK and DENSE_OK):
+    st.info("Lite online version: TF-IDF auto-coder and keyword HIRA search. DistilBERT (macro-F1 0.920) and "
+            "semantic search are in the full version, which runs locally – results for all models are in Model Performance.")
 
 
 def jload(name):
@@ -113,7 +123,7 @@ with T["Incident Auto-Coder"]:
         }
         ex = st.selectbox("Example", list(examples))
         text = st.text_area("Incident description", value=examples[ex], height=120)
-        use_bert = st.checkbox("Also run DistilBERT (needs the trained model; slower on CPU)", value=False)
+        use_bert = BERT_OK and st.checkbox("Also run DistilBERT (slower on CPU)", value=False)
         if text.strip():
             res = predict_tfidf(pipe, text)
             top = res.iloc[0]
@@ -175,7 +185,8 @@ with T["Your Reports"]:
             cols = list(raw.columns)
             text_col = st.selectbox("Column with the incident description", cols,
                                     index=cols.index(guess_text_column(raw)))
-            use_b = st.checkbox("Use DistilBERT (more accurate; slower without a GPU)", value=False, key="up_bert")
+            use_b = BERT_OK and st.checkbox("Use DistilBERT (more accurate; slower without a GPU)", value=False,
+                                            key="up_bert")
             if st.button("Code reports", type="primary"):
                 fn = None
                 if use_b:
@@ -257,8 +268,9 @@ with T["HIRA Assistant"]:
     else:
         q = st.text_input("Describe the task", "Replacing the belt on a clinker conveyor")
         c1, c2, c3 = st.columns(3)
-        method = c1.selectbox("Method", ["hybrid", "dense", "tfidf"],
-                              help="hybrid = keyword + semantic (best in evaluation)")
+        method = c1.selectbox("Method", ["hybrid", "dense", "tfidf"] if DENSE_OK else ["tfidf"],
+                              help="hybrid = keyword + semantic (best in evaluation)" if DENSE_OK
+                              else "Lite version: keyword search only (semantic/hybrid in the full version)")
         sectors = ["(all)", "Cement & concrete products", "Primary metals (incl. steel)", "Fabricated metal products",
                    "Motor vehicles & parts", "Chemical manufacturing", "Warehousing & storage", "Construction", "Other"]
         sector = c2.selectbox("Sector filter", sectors)

@@ -1,0 +1,11 @@
+# Used by Streamlit Community Cloud (lite online version: no PyTorch / sentence-transformers).
+# Versions match the environment the models were trained in, so the saved scikit-learn models load identically.
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.0
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+pyarrow==26.0.0
+openpyxl==3.1.5

@@ -44,14 +44,16 @@ python -m streamlit run app/streamlit_app.py
 ```
 Deep-learning packages (PyTorch with CUDA, Transformers, sentence-transformers): `requirements-dl.txt`.
 
-## Use it online (Hugging Face Space)
-The models are not in Git, so the Space is built from your trained artefacts:
+## Use it online (lite version, Streamlit Community Cloud – free)
+The online version runs without PyTorch: TF-IDF auto-coder, keyword HIRA search, risk matrix, Your Reports and all
+result tables (DistilBERT and semantic search need the full local version). The small model files live on a
+separate `deploy` branch:
 ```bash
-pip install huggingface_hub
-hf auth login                                   # token with write access (huggingface.co → Settings → Access Tokens)
-python scripts/make_space.py --push <hf-user>/safetylens
+python scripts/make_deploy_branch.py      # creates/updates and pushes the deploy branch
 ```
-`--lite` leaves out DistilBERT and semantic search (smaller); `--private` keeps the Space private.
+Then on share.streamlit.io: repository `safetylens`, branch `deploy`, main file `app/streamlit_app.py`
+(dependencies: `app/requirements.txt`). A Hugging Face Space package (`scripts/make_space.py`) also exists, but
+Docker Spaces need a paid PRO plan.
 
 ## Use it on your own reports
 "Your Reports" tab: upload a CSV or Excel file (one report per row, one column with the description).
