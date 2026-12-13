@@ -28,6 +28,19 @@ def jload(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def show_prediction(res):
+    """Predicted class, confidence and review flag (same rule for both models)."""
+    top = res.iloc[0]
+    conf = top["probability"]
+    st.caption("Predicted event type")
+    st.markdown(f"### {top['name']}")
+    st.write(f"Confidence: **{'>0.99' if conf > 0.99 else f'{conf:.2f}'}**")
+    if conf < REVIEW_THRESHOLD:
+        st.warning(f"Confidence below {REVIEW_THRESHOLD} → send to a human coder.")
+    else:
+        st.success(f"Confidence ≥ {REVIEW_THRESHOLD} → auto-code (still auditable).")
+
+
 def missing(what, cmd):
     st.info(f"{what} not found. Run `{cmd}` first.")
 
@@ -103,12 +116,7 @@ with tabs[1]:
             col1, col2 = st.columns([1, 1])
             with col1:
                 st.subheader("TF-IDF + logistic regression")
-                st.metric("Predicted event type", top["name"], f"confidence {top['probability']:.2f}",
-                          delta_color="off")
-                if top["probability"] < REVIEW_THRESHOLD:
-                    st.warning(f"Confidence below {REVIEW_THRESHOLD} → send to a human coder.")
-                else:
-                    st.success("Confidence ≥ 0.9 → auto-code (still auditable).")
+                show_prediction(res)
                 st.plotly_chart(px.bar(res, x="probability", y="name", orientation="h", range_x=[0, 1])
                                 .update_layout(height=300, yaxis={"categoryorder": "total ascending"},
                                                margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
@@ -122,10 +130,7 @@ with tabs[1]:
                         missing("DistilBERT model or torch", "python scripts/train_distilbert.py --label label_h --epochs 2 --tag harmonised")
                     else:
                         rb = predict_bert(b, text, list(pipe.classes_))
-                        st.metric("Predicted event type", rb.iloc[0]["name"],
-                                  f"confidence {rb.iloc[0]['probability']:.2f}", delta_color="off")
-                        if rb.iloc[0]["probability"] < REVIEW_THRESHOLD:
-                            st.warning(f"Confidence below {REVIEW_THRESHOLD} → send to a human coder.")
+                        show_prediction(rb)
                         st.plotly_chart(px.bar(rb, x="probability", y="name", orientation="h", range_x=[0, 1])
                                         .update_layout(height=300, yaxis={"categoryorder": "total ascending"},
                                                        margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
