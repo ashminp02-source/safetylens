@@ -54,15 +54,24 @@ if not WT.exists():
         git("worktree", "add", str(WT), "-b", "deploy", "main")
 git("merge", "main", "--no-edit", "-m", "Merge main into deploy", cwd=WT)
 
+# Un-ignore the lite files on the deploy branch only: Streamlit Community Cloud did not serve
+# force-added files that .gitignore still excludes (they were in the branch but "not found" online).
+MARK = "# --- deploy branch: lite files for Streamlit Community Cloud ---"
+gi = WT / ".gitignore"
+text = gi.read_text(encoding="utf-8")
+if MARK not in text:
+    gi.write_text(text.rstrip("\n") + "\n\n" + MARK + "\n" + "".join(f"!{f}\n" for f in FILES), encoding="utf-8")
+
 for f in FILES:
     dst = WT / f
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / f, dst)
-git("add", "-f", *FILES, cwd=WT)
+git("add", "-f", ".gitignore", *FILES, cwd=WT)
 if git("diff", "--cached", "--quiet", cwd=WT, check=False).returncode != 0:
     git("commit", "-m", "Deploy: lite model files for Streamlit Community Cloud", cwd=WT)
 else:
     print("  model files unchanged")
 git("push", "-u", "origin", "deploy", cwd=WT)
 print(f"\nDone. Branch 'deploy' pushed (working copy in {WT}).\n"
+      "Streamlit Cloud redeploys automatically within a minute or two (or use Manage app > Reboot).\n"
       "On share.streamlit.io: repository <you>/safetylens, branch deploy, main file app/streamlit_app.py.")
