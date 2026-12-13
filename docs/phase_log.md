@@ -152,7 +152,13 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   (e.g. chemical × falls 0.52 vs raw CI 0.39–0.57).
 - Assumptions still open: incident_outcome coding (Form 300 order assumed); event type = OSHA predicted code.
 
-## Phase 8 – Application & dashboard: PENDING
+## Phase 8 – Application & dashboard: IN PROGRESS
+- `app/streamlit_app.py`: Overview (headline metrics from reports/*.json), Incident Auto-Coder (TF-IDF with
+  word-level explanation; optional DistilBERT; review flag below 0.9 confidence), Risk Matrix (heatmap,
+  likelihood–severity scatter, table with CIs), HIRA Assistant (hybrid/dense/TF-IDF search + summary),
+  Model Performance, Incident Explorer, PPE (placeholder – O7 not built), About & Limitations.
+- Verified in the build container with Streamlit's AppTest on synthetic artefacts: all tabs render without
+  exceptions; DistilBERT path and missing-artefact fallbacks exercised. Pending: run on the real artefacts (user laptop).
 ## Phase 9 – Testing & evaluation: PENDING
 ## Phase 10 – Report, repo, demo: PENDING
 

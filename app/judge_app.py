@@ -55,9 +55,9 @@ if st.session_state.pop("locked", False):
 
 
 c0, c1, c2 = st.columns(3)
-c0.button("0 – Neither", on_click=save, args=("0",), use_container_width=True)
-c1.button("1 – One of the two", on_click=save, args=("1",), use_container_width=True)
-c2.button("2 – Both", on_click=save, args=("2",), use_container_width=True)
+c0.button("0 – Neither", on_click=save, args=("0",), width="stretch")
+c1.button("1 – One of the two", on_click=save, args=("1",), width="stretch")
+c2.button("2 – Both", on_click=save, args=("2",), width="stretch")
 
 if done:
     last = df.index[df["relevance"].notna() & (df["relevance"].str.strip() != "")][-1]
