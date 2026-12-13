@@ -29,3 +29,8 @@ Thumbs.db
 
 # Hugging Face Space build folder (scripts/make_space.py)
 space_build/
+
+# --- deploy branch: lite files for Streamlit Community Cloud ---
+!models/tfidf_lr_event_div_harmonised.joblib
+!models/hira_tfidf.joblib
+!data/processed/hira_corpus.parquet
