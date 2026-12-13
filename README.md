@@ -3,6 +3,8 @@
 AI-assisted incident coding, hazard-identification support and data-derived risk prioritisation,
 built on open OSHA injury records.
 
+**Live demo (lite version):** https://safetylens-demo.streamlit.app
+
 > **Status:** academic prototype (M.Tech, Safety Engineering & Analytics), validated offline against
 > OSHA's own codes. Not deployed, not certified, no claim of compliance with any standard. It does not replace
 > a competent person's hazard identification or risk assessment.
@@ -14,7 +16,7 @@ built on open OSHA injury records.
 | Transfer check | Same coder on everyday recordable cases | OSHA ITA case detail 2023–24 (1.44 M scored) | Cohen's κ **0.742** vs OSHA predicted codes – moderate, not validated for this use |
 | HIRA assistant | Finds similar past incidents for a task description and summarises their mechanisms, injuries, sources | SIR corpus (106,752 narratives) | Hybrid search P@5 **0.919** vs keyword 0.781 (32 queries, **AI-judged, not human-validated**) |
 | Risk matrix | Likelihood (cases / 200,000 h) × severity (days away per case) per sector × mechanism, with smoothing and CIs | ITA case detail + 300A hours (1.55 M cases) | Top cell warehousing × overexertion (29.8 days away / 200k h); transportation 2.8% of cases but 46% of deaths |
-| Dashboard | Streamlit app with all of the above, plus **Your Reports**: upload a CSV/Excel of your own reports to code and search them | – | 9 tabs, runs on a laptop or as a Hugging Face Space |
+| Dashboard | Streamlit app with all of the above, plus **Your Reports**: upload a CSV/Excel of your own reports to code and search them | – | 9 tabs; full version on a laptop, lite version online |
 | PPE checker | (planned add-on) | – | **not built** |
 
 ## Key findings
@@ -45,13 +47,17 @@ python -m streamlit run app/streamlit_app.py
 Deep-learning packages (PyTorch with CUDA, Transformers, sentence-transformers): `requirements-dl.txt`.
 
 ## Use it online (lite version, Streamlit Community Cloud – free)
+Live: https://safetylens-demo.streamlit.app
+
 The online version runs without PyTorch: TF-IDF auto-coder, keyword HIRA search, risk matrix, Your Reports and all
 result tables (DistilBERT and semantic search need the full local version). The small model files live on a
 separate `deploy` branch:
 ```bash
 python scripts/make_deploy_branch.py      # creates/updates and pushes the deploy branch
 ```
-Then on share.streamlit.io: repository `safetylens`, branch `deploy`, main file `app/streamlit_app.py`
+Then on share.streamlit.io: repository `safetylens`, branch `deploy`, main file `app/streamlit_app.py`.
+The form fills in `main` by default – use "Paste GitHub URL" with the `.../blob/deploy/app/streamlit_app.py` link
+so the branch is set correctly; the sidebar's *Deployment info* shows which branch the app runs from
 (dependencies: `app/requirements.txt`). A Hugging Face Space package (`scripts/make_space.py`) also exists, but
 Docker Spaces need a paid PRO plan.
 
@@ -71,7 +77,7 @@ models/         Trained models (not committed)
 reports/        Metrics (JSON/MD), figures, evaluation files
 scripts/        Pipeline: prepare → train → evaluate → risk matrix → HIRA → robustness → benchmark
 src/safetylens/ Package: data preparation, OIICS, evaluation, coder, HIRA retrieval, risk, perturbations
-tests/          Unit tests (26) incl. a check that committed reports match the recorded results
+tests/          Unit tests (30) incl. a check that committed reports match the recorded results
 ```
 
 ## Data sources and licences

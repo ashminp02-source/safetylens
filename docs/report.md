@@ -37,7 +37,7 @@ part works and where it fails.
 | O3 | Check transfer to everyday (non-severe) recordables | Done – agreement with OSHA predicted codes |
 | O4 | Similar-incident retrieval for HIRA tasks | Done – evaluated with AI-judged relevance (human validation failed, §6.4) |
 | O5 | Data-derived risk matrix, sector × mechanism | Done – 8 sectors × 7 mechanisms with CIs |
-| O6 | Prototype application | Done – Streamlit dashboard, 8 tabs |
+| O6 | Prototype application | Done – Streamlit dashboard, 9 tabs; lite version online |
 | O7 | PPE detection (add-on) | **Not built** |
 
 Acceptance criteria were fixed before modelling (docs/phase2_problem_statement.md §5): O2 must beat the

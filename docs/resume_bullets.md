@@ -6,6 +6,7 @@ incidents" – none of that happened.
 
 ## Project heading
 **SafetyLens – AI for incident coding, HIRA support and risk prioritisation** | M.Tech project, IIT Kharagpur | Python, scikit-learn, PyTorch, Hugging Face, FAISS, Streamlit
+Live demo (lite version): https://safetylens-demo.streamlit.app
 
 ## Full version (pick 4–5)
 - Built an NLP incident auto-coder that classifies free-text injury narratives into 7 OIICS event types;
@@ -22,7 +23,8 @@ incidents" – none of that happened.
   semantic + keyword search over 106,752 narratives (precision@5 0.92 vs 0.78 for keyword search, AI-judged, 32 industrial tasks).
 - Tested robustness and transfer honestly: stable under typos and Indian-English vocabulary (Δ ≤ 0.02 macro-F1),
   but over-confident on very short reports; agreement on 1.44 M everyday cases κ = 0.74 – documented as not validated.
-- Delivered an 8-tab **Streamlit dashboard** and a one-command reproducible pipeline with 26 unit tests;
+- Delivered a 9-tab **Streamlit dashboard** (lite version online: TF-IDF coder, keyword HIRA, risk matrix, upload of
+  own reports) and a one-command reproducible pipeline with 30 unit tests;
   DistilBERT runs at 33 ms per report on CPU (8 ms on a 4 GB GPU).
 
 ## Short version (one-page resume, 3 bullets)
@@ -31,7 +33,7 @@ incidents" – none of that happened.
 - Built a data-driven risk matrix from 1.55 M recordable cases (rates per 200,000 h, Bayesian smoothing, CIs) and a
   semantic HIRA assistant over 106,752 incidents (precision@5 0.92, AI-judged).
 - Found a 2024 OSHA coding change by data analysis (+0.034 macro-F1); tested robustness and transfer; Streamlit
-  dashboard and reproducible pipeline with 26 tests. Academic prototype, validated offline.
+  dashboard (live demo) and reproducible pipeline with 30 tests. Academic prototype, validated offline.
 
 ## For an EHS / HSE (less technical) role
 - Analysed 1.55 million US workplace injury cases to rank sector × mechanism risks by frequency and lost days;

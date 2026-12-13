@@ -54,8 +54,8 @@ if not WT.exists():
         git("worktree", "add", str(WT), "-b", "deploy", "main")
 git("merge", "main", "--no-edit", "-m", "Merge main into deploy", cwd=WT)
 
-# Un-ignore the lite files on the deploy branch only: Streamlit Community Cloud did not serve
-# force-added files that .gitignore still excludes (they were in the branch but "not found" online).
+# Un-ignore the lite files on the deploy branch only, so they stay tracked there whatever main's .gitignore says.
+# (The online "not found" problem was the app being created from main – set the branch to deploy.)
 MARK = "# --- deploy branch: lite files for Streamlit Community Cloud ---"
 gi = WT / ".gitignore"
 text = gi.read_text(encoding="utf-8")
