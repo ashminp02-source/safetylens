@@ -66,12 +66,19 @@ if args.step == "pool":
 
 # ---------------------------------------------------------------- score
 j = pd.read_csv(JUDGE)
-missing = j["relevance"].isna().sum()
-if missing:
-    print(f"Warning: {missing} unjudged rows treated as 0 (not useful).")
-j["relevance"] = pd.to_numeric(j["relevance"], errors="coerce").fillna(0).clip(0, 2).astype(int)
+j["relevance"] = pd.to_numeric(j["relevance"], errors="coerce")
+# Only queries whose pooled results are ALL judged are scored (no guessing for unjudged rows)
+complete = j.groupby("query_id")["relevance"].apply(lambda s: s.notna().all())
+missing = int(j["relevance"].isna().sum())
+j = j[j["query_id"].isin(complete[complete].index)].copy()
+print(f"Scoring {int(complete.sum())} of {len(complete)} queries (fully judged); "
+      f"{missing} rows still unjudged are ignored.")
+if complete.sum() == 0:
+    sys.exit("No fully judged query yet.")
+j["relevance"] = j["relevance"].clip(0, 2).astype(int)
 rel = j.set_index(["query_id", "doc_id"])["relevance"]
 mp = pd.read_csv(POOL_MAP)
+mp = mp[mp["query_id"].isin(j["query_id"].unique())]
 mp["rel"] = [rel.get((a, b), 0) for a, b in zip(mp["query_id"], mp["doc_id"])]
 # Ideal ranking per query = best K judgements across the whole pool (all methods)
 ideal = j.groupby("query_id")["relevance"].apply(lambda s: sorted(s, reverse=True)[:K])
@@ -107,9 +114,10 @@ for m in METHODS:
             res[m][met]["delta_ci95"] = [float(np.percentile(bd, 2.5)), float(np.percentile(bd, 97.5))]
 
 (REPORTS / "hira_eval.json").write_text(json.dumps({"n_queries": int(len(queries)), "results": res,
-                                                     "unjudged_rows": int(missing)}, indent=2))
+                                                     "unjudged_rows": int(missing),
+                                                     "queries_total": int(len(complete))}, indent=2))
 L = ["# O4 – HIRA retrieval evaluation (blinded human judgements)", "",
-     f"{len(queries)} queries; top-{K} per method pooled and judged without method labels "
+     f"{len(queries)} of {len(complete)} queries fully judged; top-{K} per method pooled and judged without method labels "
      "(2 = same task & mechanism, 1 = related, 0 = not useful). 95% CIs: bootstrap over queries.", "",
      "| Method | Precision@5 | nDCG@5 | MRR |", "|---|---|---|---|"]
 for m in METHODS:
