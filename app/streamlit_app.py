@@ -17,20 +17,111 @@ import streamlit as st  # noqa: E402
 from safetylens.coder import REVIEW_THRESHOLD, explain_tfidf, load_bert, predict_bert, predict_tfidf  # noqa: E402
 from safetylens.paths import DATA_PROCESSED, MODELS, REPORTS  # noqa: E402
 
-st.set_page_config(page_title="SafetyLens", layout="wide")
-st.title("SafetyLens – Industrial Safety Intelligence")
-st.caption("Academic prototype built on open OSHA data (Severe Injury Reports, ITA Forms 300A/300/301). "
-           "Models are validated offline against OSHA's own codes; this is not a deployed or certified "
-           "safety system and does not replace a competent person's hazard identification or risk assessment.")
-
+st.set_page_config(page_title="SafetyLens – Industrial Safety Analytics", page_icon="🛡️", layout="wide")
 
 # Full version (laptop) vs lite online version (no DistilBERT / no semantic search files or packages).
 BERT_OK = (MODELS / "distilbert_harmonised").exists() and importlib.util.find_spec("torch") is not None
 DENSE_OK = ((MODELS / "hira_emb.npy").exists()
             and importlib.util.find_spec("sentence_transformers") is not None)
-if not (BERT_OK and DENSE_OK):
+FULL = BERT_OK and DENSE_OK
+
+# ------------------------------------------------------------------ Look and feel
+# One fixed colour per OIICS event division, used in every chart (validated for the dark theme:
+# lightness band, colour-blind separation and 3:1 contrast all pass).
+_EVENT_HEX = {"Violence": "#e24d8b", "Transportation": "#e76624", "Fires": "#d28e05", "Falls": "#338ced",
+              "Exposure": "#00a888", "Contact": "#9887ef", "Overexertion": "#0aac23"}
+EVENT_COLORS = {**_EVENT_HEX, **{name: _EVENT_HEX[name.split()[0].rstrip(",")] for name in
+                                 ["Violence and other injuries by persons or animals", "Transportation incidents",
+                                  "Fires and explosions", "Falls, slips, trips",
+                                  "Exposure to harmful substances or environments",
+                                  "Contact with objects and equipment", "Overexertion and bodily reaction"]}}
+EVENT_ORDER = list(EVENT_COLORS)  # fixed legend order
+RISK_SCALE = ["#24282f", "#5a2a2c", "#8f3132", "#c23b3c", "#ec4647", "#ff7a7a"]  # one hue, dark → bright
+PLOT_CONFIG = {"displayModeBar": False}
+INK, MUTED, GRID = "#e6e8eb", "#9aa3ad", "#2a3039"
+
+
+def style(fig, height=320, legend=True):
+    """Shared chart look: transparent background, recessive grid, rounded bar ends, legend on top."""
+    fig.update_layout(height=height, margin=dict(l=0, r=0, t=30 if legend else 10, b=0),
+                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      font=dict(color=INK, size=13), barcornerradius=4, bargap=0.25,
+                      showlegend=legend, legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, title=None),
+                      hoverlabel=dict(bgcolor="#1d2229", font_color=INK, bordercolor=GRID))
+    fig.update_xaxes(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont_color=MUTED, title_font_color=MUTED)
+    fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont_color=MUTED, title_font_color=MUTED)
+    return fig
+
+
+def chart(fig, **kw):
+    st.plotly_chart(style(fig, **kw), width="stretch", config=PLOT_CONFIG)
+
+
+st.markdown("""
+<style>
+.block-container {padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1400px;}
+.sl-head {display:flex; align-items:center; justify-content:space-between; gap:1rem;
+          padding:0.9rem 1.2rem; border:1px solid #2c333d; border-radius:0.75rem;
+          background:linear-gradient(90deg,#17324f 0%,#1d2229 60%); margin-bottom:0.6rem;}
+.sl-title {font-size:1.6rem; font-weight:700; color:#fff; letter-spacing:0.2px; line-height:1.2;}
+.sl-sub {font-size:0.9rem; color:#b8c2cc; margin-top:0.15rem;}
+.sl-badges {display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:flex-end;}
+.sl-badge {font-size:0.75rem; padding:0.2rem 0.6rem; border-radius:999px; border:1px solid #3a4350;
+           color:#d5dbe1; background:#14171c; white-space:nowrap;}
+.sl-badge.full {border-color:#0aac23; color:#7ee08b;}
+.sl-badge.lite {border-color:#d28e05; color:#f2c45c;}
+.sl-card {border:1px solid #2c333d; border-radius:0.6rem; padding:0.8rem 1rem; background:#1a1e24; height:100%;}
+.sl-card h4 {margin:0 0 0.3rem 0; font-size:1rem;}
+.sl-card p {margin:0; color:#aeb7c0; font-size:0.88rem;}
+.sl-pred {border:1px solid #2c333d; border-radius:0.6rem; padding:0.9rem 1.1rem; background:#1a1e24;
+          margin-bottom:0.6rem;}
+.sl-pred .lab {color:#9aa3ad; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.6px;}
+.sl-pred .val {font-size:1.35rem; font-weight:700; margin:0.15rem 0 0.5rem 0; display:flex; align-items:flex-start; gap:0.55rem; line-height:1.3;}
+.sl-dot {width:0.8rem; height:0.8rem; border-radius:50%; display:inline-block; flex:none; margin-top:0.45rem;}
+.sl-bar {height:8px; border-radius:4px; background:#2a3039; overflow:hidden;}
+.sl-bar > div {height:100%; border-radius:4px;}
+.sl-foot {margin-top:2.5rem; padding-top:0.8rem; border-top:1px solid #2c333d; color:#8b949e; font-size:0.8rem;}
+div[data-testid="stTabs"] button p {font-size:0.95rem;}
+div[data-testid="stMetric"] {border:1px solid #2c333d; border-radius:0.6rem; padding:0.7rem 1rem; background:#1a1e24;}
+div[data-testid="stMetricValue"] {font-size:1.8rem; font-weight:700;}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown(f"""
+<div class="sl-head">
+  <div><div class="sl-title">🛡️ SafetyLens</div>
+  <div class="sl-sub">Industrial safety analytics on open OSHA data – incident auto-coding, risk matrix and HIRA support</div></div>
+  <div class="sl-badges">
+    <span class="sl-badge">Validated prototype</span>
+    <span class="sl-badge">Open OSHA data</span>
+    <span class="sl-badge {'full' if FULL else 'lite'}">{'Full version' if FULL else 'Lite online version'}</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+if not FULL:
     st.info("Lite online version: TF-IDF auto-coder and keyword HIRA search. DistilBERT (macro-F1 0.920) and "
             "semantic search are in the full version, which runs locally – results for all models are in Model Performance.")
+
+with st.sidebar:
+    st.markdown("### 🛡️ SafetyLens")
+    st.caption("AI/ML for industrial safety – academic project")
+    st.markdown("**Components**")
+    st.markdown(f"""
+{'🟢' if (MODELS / 'tfidf_lr_event_div_harmonised.joblib').exists() else '⚪'} TF-IDF auto-coder  
+{'🟢' if BERT_OK else '⚪'} DistilBERT auto-coder  
+{'🟢' if (MODELS / 'hira_tfidf.joblib').exists() else '⚪'} HIRA keyword search  
+{'🟢' if DENSE_OK else '⚪'} HIRA semantic search  
+{'🟢' if (REPORTS / 'risk_matrix_cells.csv').exists() else '⚪'} Risk matrix  
+""")
+    st.caption("🟢 available here · ⚪ full version only")
+    st.markdown("**Open data sources**")
+    st.markdown("- OSHA Severe Injury Reports 2015–2025\n- OSHA ITA Form 300A summaries\n"
+                "- OSHA ITA Form 300/301 case detail 2023–24")
+    st.markdown("**Evaluation**")
+    st.caption("Time split: train ≤ 2022 · tune 2023 · test 2024–25 (n = 18,533). Macro-F1 with bootstrap CIs.")
+    st.divider()
+    st.caption("Not a deployed or certified safety system. Does not replace a competent person's hazard "
+               "identification or risk assessment. MIT licence.")
 
 
 def jload(name):
@@ -42,9 +133,12 @@ def show_prediction(res):
     """Predicted class, confidence and review flag (same rule for both models)."""
     top = res.iloc[0]
     conf = top["probability"]
-    st.caption("Predicted event type")
-    st.markdown(f"### {top['name']}")
-    st.write(f"Confidence: **{'>0.99' if conf > 0.99 else f'{conf:.2f}'}**")
+    colour = EVENT_COLORS.get(top["name"], "#338ced")
+    st.markdown(f"""<div class="sl-pred"><div class="lab">Predicted event type</div>
+<div class="val"><span class="sl-dot" style="background:{colour}"></span>{top['name']}</div>
+<div class="lab">Confidence {'> 0.99' if conf > 0.99 else f'{conf:.2f}'} · review threshold {REVIEW_THRESHOLD}</div>
+<div class="sl-bar"><div style="width:{100 * conf:.0f}%;background:{colour}"></div></div></div>""",
+                unsafe_allow_html=True)
     if conf < REVIEW_THRESHOLD:
         st.warning(f"Confidence below {REVIEW_THRESHOLD} → send to a human coder.")
     else:
@@ -81,31 +175,41 @@ T = dict(zip(TAB_NAMES, st.tabs(TAB_NAMES)))
 with T["Overview"]:
     bert, tf, ita, cmp_ = (jload("distilbert_harmonised_metrics.json"), jload("baseline_harmonised_metrics.json"),
                            jload("transfer_ita.json"), jload("model_comparison.json"))
+    st.markdown("#### Headline results")
     c = st.columns(4)
     if bert:
-        c[0].metric("Auto-coder macro-F1 (test 2024–25)", f"{bert['macro_f1']:.3f}",
-                    help="DistilBERT, OIICS event division, n = 18,533 unseen reports")
-        c[1].metric("Auto-coded at ≥ 0.9 confidence",
+        c[0].metric("DistilBERT macro-F1", f"{bert['macro_f1']:.3f}",
+                    help="Test set 2024–25, OIICS event division, n = 18,533 unseen reports")
+        c[1].metric("Auto-coded (conf ≥ 0.9)",
                     f"{bert['abstention'][-1]['auto_coded_%']}%",
                     help=f"accuracy on those: {bert['abstention'][-1]['accuracy_auto_coded_%']}%")
     if tf:
         c[2].metric("TF-IDF baseline macro-F1", f"{tf['tfidf_logreg']['macro_f1']:.3f}")
     if ita and "bert_sample_text_full" in ita:
-        c[3].metric("Agreement with OSHA predicted codes (ITA, κ)", f"{ita['bert_sample_text_full']['kappa']:.3f}",
-                    help="Coder-vs-coder agreement on everyday recordables, not accuracy")
+        c[3].metric("ITA agreement (κ)", f"{ita['bert_sample_text_full']['kappa']:.3f}",
+                    help="Agreement with OSHA predicted codes on everyday recordables (coder vs coder), not accuracy")
+    st.markdown("#### Modules")
+    cards = [("🏷️ Incident Auto-Coder", "Classifies a free-text incident description into an OIICS event type, "
+              "with confidence and a human-review flag."),
+             ("📤 Your Reports", "Upload a CSV/Excel of your own incident or near-miss reports to code and search "
+              "them (processed in memory only)."),
+             ("🧮 Risk Matrix", "Sector × event-type likelihood and severity from 1.55 M OSHA recordable cases."),
+             ("🔎 HIRA Assistant", "Finds past severe-injury reports similar to a planned task, as prompts for "
+              "hazard identification."),
+             ("📊 Model Performance", "How each model was evaluated: confidence intervals, robustness, speed."),
+             ("🗂️ Incident Explorer", "Filter the 106,752 severe-injury reports by sector, event type and keyword.")]
+    for row in (cards[:3], cards[3:]):
+        for col, (title, body) in zip(st.columns(3), row):
+            col.markdown(f'<div class="sl-card"><h4>{title}</h4><p>{body}</p></div>', unsafe_allow_html=True)
+        st.write("")
+    st.markdown("#### How it was built")
     st.markdown("""
-**What is here**
-- **Incident Auto-Coder** – classifies a free-text incident description into an OIICS event type, with
-  confidence and a human-review flag.
-- **Your Reports** – upload a CSV/Excel of your own incident or near-miss reports to code and search them
-  (processed in memory only).
-- **Risk Matrix** – sector × event-type likelihood and severity derived from 1.55 M OSHA recordable cases.
-- **HIRA Assistant** – finds past severe-injury reports similar to a planned task as prompts for hazard identification.
-- **Model Performance** – how each model was evaluated, with confidence intervals and limitations.
-- **Incident Explorer** – filter the 106,752 severe-injury reports by sector, event type and keyword.
-
-**Status:** validated prototype (offline evaluation on held-out years). Not deployed in any workplace.
+1. **Data** – OSHA Severe Injury Reports (105,995 cleaned reports) and ITA case detail (1.58 M cases), all public.
+2. **Labels** – OIICS event divisions, harmonised for OSHA's 2024 coding change.
+3. **Models** – TF-IDF + logistic regression and a fine-tuned DistilBERT, with a confidence threshold for human review.
+4. **Evaluation** – trained on ≤ 2022, tuned on 2023, tested once on 2024–25; bootstrap CIs, calibration, robustness tests.
 """)
+    st.caption("Status: validated prototype (offline evaluation on held-out years). Not deployed in any workplace.")
 
 # ------------------------------------------------------------------ Auto-coder
 with T["Incident Auto-Coder"]:
@@ -129,25 +233,27 @@ with T["Incident Auto-Coder"]:
             top = res.iloc[0]
             col1, col2 = st.columns([1, 1])
             with col1:
-                st.subheader("TF-IDF + logistic regression")
+                st.markdown("##### TF-IDF + logistic regression")
                 show_prediction(res)
-                st.plotly_chart(px.bar(res, x="probability", y="name", orientation="h", range_x=[0, 1])
-                                .update_layout(height=300, yaxis={"categoryorder": "total ascending"},
-                                               margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+                chart(px.bar(res, x="probability", y="name", color="name", orientation="h", range_x=[0, 1],
+                                     color_discrete_map=EVENT_COLORS, labels={"name": "", "probability": "Probability"})
+                              .update_layout(yaxis={"categoryorder": "total ascending"}), height=300, legend=False)
                 st.caption("Words pushing towards this prediction:")
-                st.dataframe(explain_tfidf(pipe, text, top["division"]).round(3), hide_index=True)
+                st.dataframe(explain_tfidf(pipe, text, top["division"]).round(3), hide_index=True, width="stretch")
             if use_bert:
                 with col2:
-                    st.subheader("DistilBERT")
+                    st.markdown("##### DistilBERT")
                     b = bert_model()
                     if b is None:
                         missing("DistilBERT model or torch", "python scripts/train_distilbert.py --label label_h --epochs 2 --tag harmonised")
                     else:
                         rb = predict_bert(b, text, list(pipe.classes_))
                         show_prediction(rb)
-                        st.plotly_chart(px.bar(rb, x="probability", y="name", orientation="h", range_x=[0, 1])
-                                        .update_layout(height=300, yaxis={"categoryorder": "total ascending"},
-                                                       margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+                        chart(px.bar(rb, x="probability", y="name", color="name", orientation="h", range_x=[0, 1],
+                                             color_discrete_map=EVENT_COLORS,
+                                             labels={"name": "", "probability": "Probability"})
+                                      .update_layout(yaxis={"categoryorder": "total ascending"}), height=300,
+                                      legend=False)
         st.caption("Trained on OSHA Severe Injury Reports 2015–2022. On everyday (non-severe) recordables "
                    "agreement drops (κ ≈ 0.74) – e.g. needlesticks and repetitive-motion injuries are under-represented.")
 
@@ -204,19 +310,24 @@ with T["Your Reports"]:
                 auto = (res["review"] != "send to human").sum()
                 c1, c2, c3 = st.columns(3)
                 c1.metric("Reports", f"{n:,}")
-                c2.metric("Auto-coded (conf ≥ 0.9, ≥ 20 words)", f"{100 * auto / n:.0f}%")
+                c2.metric("Auto-coded", f"{100 * auto / n:.0f}%", help="Confidence ≥ 0.9 and ≥ 20 words")
                 c3.metric("Sent to a human", f"{100 * (n - auto) / n:.0f}%")
                 st.caption(f"Model: {res['model'].iloc[0]}. Reports under {MIN_WORDS} words always go to a human "
                            "(Phase 9: short reports are coded with misplaced confidence).")
                 dist = res["predicted_event"].value_counts().rename_axis("event").reset_index(name="reports")
-                st.plotly_chart(px.bar(dist, x="reports", y="event", orientation="h")
-                                .update_layout(height=320, yaxis={"categoryorder": "total ascending"},
-                                               margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+                chart(px.bar(dist, x="reports", y="event", color="event", orientation="h", text="reports",
+                             color_discrete_map=EVENT_COLORS, labels={"event": "", "reports": "Reports"})
+                      .update_layout(yaxis={"categoryorder": "total ascending"}), legend=False)
                 show = st.radio("Show", ["all", "send to human", "auto-code (audit sample)"], horizontal=True)
                 view = res if show == "all" else res[res["review"] == show]
                 first = [text_col, "predicted_event", "confidence", "review", "review_reason", "words"]
                 st.dataframe(view[first + [c for c in view.columns if c not in first]], hide_index=True,
-                             width="stretch")
+                             width="stretch", column_config={
+                                 text_col: st.column_config.TextColumn("Description", width="large"),
+                                 "predicted_event": "Predicted event", "review": "Decision",
+                                 "review_reason": "Reason", "words": "Words",
+                                 "confidence": st.column_config.ProgressColumn("Confidence", min_value=0.0,
+                                                                               max_value=1.0, format="%.2f")})
                 st.download_button("Download coded reports (CSV)", res.to_csv(index=False).encode("utf-8"),
                                    "safetylens_coded_reports.csv", "text/csv")
                 st.subheader("Search your reports")
@@ -227,7 +338,9 @@ with T["Your Reports"]:
                         st.write("No matching reports.")
                     for _, h in hits.iterrows():
                         r = res.loc[h["row"]]
-                        st.markdown(f"- *{r['predicted_event'] or '–'}* – {h['text']}")
+                        with st.container(border=True):
+                            st.caption(r["predicted_event"] or "–")
+                            st.write(h["text"])
     else:
         st.info("No file uploaded. Try the example file above.")
 
@@ -242,20 +355,38 @@ with T["Risk Matrix"]:
                    "Days away per case (severity)": "severity_eb", "Deaths (count)": "deaths"}
         m = st.radio("Show", list(metrics), horizontal=True)
         piv = cells.pivot(index="sector", columns="event", values=metrics[m])
-        st.plotly_chart(px.imshow(piv, text_auto=".0f" if metrics[m] == "deaths" else ".1f", color_continuous_scale="Reds", aspect="auto")
-                        .update_layout(height=420, margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+        piv = piv[[e for e in EVENT_ORDER if e in piv.columns]]
+        hm = px.imshow(piv, text_auto=".0f" if metrics[m] == "deaths" else ".1f", aspect="auto",
+                       color_continuous_scale=RISK_SCALE, labels=dict(x="", y="", color=""))
+        hm.update_traces(xgap=2, ygap=2, textfont_color="#ffffff",
+                         hovertemplate="%{y} · %{x}<br>" + m + ": %{z:.2f}<extra></extra>")
+        st.markdown(f"**{m} by sector and event type**")
+        chart(hm.update_xaxes(side="top", showgrid=False).update_yaxes(showgrid=False), height=440, legend=False)
         rel = cells[cells["reliable"]]
-        st.plotly_chart(px.scatter(rel, x="rate_eb", y="severity_eb", size="days_rate_eb", color="event",
-                                   hover_data=["sector", "cases", "deaths", "rate_ci95", "severity_ci95"],
-                                   log_x=True, labels={"rate_eb": "Cases per 200k h (log)",
-                                                       "severity_eb": "Days away per case"})
-                        .update_layout(height=450, margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+        st.markdown("**Likelihood vs severity** (bubble size = days away per 200k h; reliable cells only)")
+        sc = px.scatter(rel, x="rate_eb", y="severity_eb", size="days_rate_eb", color="event",
+                        color_discrete_map=EVENT_COLORS, category_orders={"event": EVENT_ORDER},
+                        hover_data=["sector", "cases", "deaths", "rate_ci95", "severity_ci95"],
+                        log_x=True, labels={"rate_eb": "Cases per 200k h (log)", "severity_eb": "Days away per case",
+                                            "event": "Event"})
+        sc.update_traces(marker=dict(line=dict(width=1, color="#14171c"), opacity=0.85))
+        chart(sc, height=450)
         sec = st.multiselect("Filter sectors", sorted(cells["sector"].unique()))
         view = cells[cells["sector"].isin(sec)] if sec else cells
+        cfg = st.column_config
         st.dataframe(view[["sector", "event", "cases", "rate_eb", "rate_ci95", "severity_eb", "severity_ci95",
                            "days_rate_eb", "days_rate_ci95", "dafw_share_%", "deaths", "likelihood_level",
-                           "severity_level", "risk_score", "reliable"]].round(2), hide_index=True,
-                     width="stretch")
+                           "severity_level", "risk_score", "reliable"]].sort_values("risk_score", ascending=False),
+                     hide_index=True, width="stretch", column_config={
+                         "sector": "Sector", "event": "Event", "cases": cfg.NumberColumn("Cases", format="%d"),
+                         "rate_eb": cfg.NumberColumn("Cases /200k h", format="%.2f"), "rate_ci95": "95% CI",
+                         "severity_eb": cfg.NumberColumn("Days / case", format="%.1f"), "severity_ci95": "95% CI ",
+                         "days_rate_eb": cfg.NumberColumn("Days /200k h", format="%.1f"), "days_rate_ci95": "95% CI  ",
+                         "dafw_share_%": cfg.NumberColumn("Days-away share", format="%.0f%%"),
+                         "deaths": cfg.NumberColumn("Deaths", format="%d"), "likelihood_level": "Likelihood (1–5)",
+                         "severity_level": "Severity (1–5)",
+                         "risk_score": cfg.ProgressColumn("Risk score", min_value=0, max_value=25, format="%d"),
+                         "reliable": cfg.CheckboxColumn("Reliable")})
         st.caption("Source: OSHA ITA case detail 2023–24 (1.55 M cases). Event type = OSHA predicted code. "
                    "Smoothed (empirical Bayes); CIs from establishment bootstrap are for raw values. "
                    "Days-away ranking under-weights rare fatal hazards (e.g. transportation) – read deaths alongside. "
@@ -287,15 +418,19 @@ with T["HIRA Assistant"]:
             a.metric("Similar reports", s["n_similar_reports"])
             b.metric("Hospitalised", f"{s['hospitalised_%']}%")
             c.metric("Amputation", f"{s['amputation_%']}%")
+            st.markdown("**What happened in similar past incidents**")
             cols = st.columns(4)
             for col, key, title in zip(cols, ["event_types", "injuries", "body_parts", "sources"],
                                        ["Event types", "Injuries", "Body parts", "Sources"]):
-                col.markdown(f"**{title}**")
-                for item in s[key]:
-                    col.write(f"{item['name']} – {item['share_%']}%")
+                with col.container(border=True):
+                    st.markdown(f"**{title}**")
+                    for item in s[key]:
+                        st.progress(min(1.0, item["share_%"] / 100), text=f"{item['name']} – {item['share_%']}%")
             st.markdown("**Most similar past incidents**")
             for h in hits.head(8).itertuples():
-                st.markdown(f"- *{int(h.year) if h.year == h.year else ''} · {h.sector} · {h.event_name}* – {h.text}")
+                with st.container(border=True):
+                    st.caption(f"{int(h.year) if h.year == h.year else ''} · {h.sector} · {h.event_name}")
+                    st.write(h.text)
             st.caption("Prompts for hazard identification drawn from past US severe-injury reports. Not a risk "
                        "assessment; site conditions, controls and local regulations must be assessed by a competent person. "
                        "Retrieval quality: hybrid P@5 0.92 vs keyword 0.78 (AI-judged relevance, not human-validated).")
@@ -390,10 +525,15 @@ with T["Incident Explorer"]:
         st.metric("Matching severe-injury reports", f"{len(view):,}")
         if len(view):
             yr = view.dropna(subset=["year"]).groupby(["year", "event_name"]).size().reset_index(name="reports")
-            st.plotly_chart(px.bar(yr, x="year", y="reports", color="event_name")
-                            .update_layout(height=320, margin=dict(l=0, r=0, t=10, b=0)), width="stretch")
+            chart(px.bar(yr, x="year", y="reports", color="event_name", color_discrete_map=EVENT_COLORS,
+                         category_orders={"event_name": EVENT_ORDER},
+                         labels={"event_name": "Event", "reports": "Reports", "year": ""})
+                  .update_traces(marker_line_width=1.5, marker_line_color="#14171c"), height=340)
         st.dataframe(view[["year", "sector", "event_name", "nature_title", "part_title", "text"]].head(300),
-                     hide_index=True, width="stretch")
+                     hide_index=True, width="stretch", column_config={
+                         "year": st.column_config.NumberColumn("Year", format="%d"), "sector": "Sector",
+                         "event_name": "Event", "nature_title": "Injury", "part_title": "Body part",
+                         "text": st.column_config.TextColumn("Narrative", width="large")})
 
 # ------------------------------------------------------------------ PPE
 with T["PPE Checker"]:
@@ -419,3 +559,8 @@ bootstrap CIs; calibration (ECE); paired tests between models; human-review thre
 
 **Status** – academic prototype, validated offline. Not deployed, not certified, not compliant with any standard by claim.
 """)
+
+st.markdown('<div class="sl-foot">SafetyLens · academic prototype built on open OSHA data (Severe Injury Reports, '
+            'ITA Forms 300A/300/301). Models are validated offline against OSHA\'s own codes; this is not a deployed '
+            'or certified safety system and does not replace a competent person\'s hazard identification or risk '
+            'assessment. MIT licence.</div>', unsafe_allow_html=True)
