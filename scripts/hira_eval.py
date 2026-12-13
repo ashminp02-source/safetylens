@@ -37,6 +37,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("step", choices=["pool", "score"])
 ap.add_argument("--tag", default="")
 ap.add_argument("--n-boot", type=int, default=2000)
+ap.add_argument("--judge", default="human", choices=["human", "llm"],
+                help="llm = reports/hira_judgements_llm.csv (AI-assisted labels, validated against human rows)")
 args = ap.parse_args()
 
 
@@ -65,7 +67,21 @@ if args.step == "pool":
     sys.exit(0)
 
 # ---------------------------------------------------------------- score
-j = pd.read_csv(JUDGE)
+SFX = "" if args.judge == "human" else "_llm"
+j = pd.read_csv(JUDGE if args.judge == "human" else REPORTS / "hira_judgements_llm.csv")
+agreement = None
+if args.judge == "llm":
+    from sklearn.metrics import cohen_kappa_score, confusion_matrix
+    hum = pd.read_csv(JUDGE).set_index(["query_id", "doc_id"])["relevance"]
+    both = j.set_index(["query_id", "doc_id"])["relevance"].to_frame("llm").join(hum.rename("human")).dropna()
+    if len(both):
+        a, b = both["human"].astype(int), both["llm"].astype(int)
+        agreement = {"n_rows": int(len(both)), "exact_%": round(100 * float((a == b).mean()), 1),
+                     "within_1_%": round(100 * float(((a - b).abs() <= 1).mean()), 1),
+                     "binary_relevant_agree_%": round(100 * float(((a >= 1) == (b >= 1)).mean()), 1),
+                     "weighted_kappa": float(cohen_kappa_score(a, b, weights="linear", labels=[0, 1, 2])),
+                     "confusion_human_rows_llm_cols": confusion_matrix(a, b, labels=[0, 1, 2]).tolist(),
+                     "mean_human": float(a.mean()), "mean_llm": float(b.mean())}
 j["relevance"] = pd.to_numeric(j["relevance"], errors="coerce")
 # Only queries whose pooled results are ALL judged are scored (no guessing for unjudged rows)
 complete = j.groupby("query_id")["relevance"].apply(lambda s: s.notna().all())
@@ -113,10 +129,12 @@ for m in METHODS:
             res[m][met]["delta_vs_tfidf"] = float(d.mean())
             res[m][met]["delta_ci95"] = [float(np.percentile(bd, 2.5)), float(np.percentile(bd, 97.5))]
 
-(REPORTS / "hira_eval.json").write_text(json.dumps({"n_queries": int(len(queries)), "results": res,
+(REPORTS / f"hira_eval{SFX}.json").write_text(json.dumps({"judge": args.judge, "agreement_with_human": agreement,"n_queries": int(len(queries)), "results": res,
                                                      "unjudged_rows": int(missing),
                                                      "queries_total": int(len(complete))}, indent=2))
-L = ["# O4 – HIRA retrieval evaluation (blinded human judgements)", "",
+title = ("blinded human judgements" if args.judge == "human" else
+         "AI-assisted judgements (Claude), validated against the author's human judgements")
+L = [f"# O4 – HIRA retrieval evaluation ({title})", "",
      f"{len(queries)} of {len(complete)} queries fully judged; top-{K} per method pooled and judged without method labels "
      "(2 = same task & mechanism, 1 = related, 0 = not useful). 95% CIs: bootstrap over queries.", "",
      "| Method | Precision@5 | nDCG@5 | MRR |", "|---|---|---|---|"]
@@ -129,7 +147,17 @@ for m in ("dense", "hybrid"):
     L.append(f"- {m}: " + "; ".join(
         f"{met} {res[m][met]['delta_vs_tfidf']:+.3f} ({res[m][met]['delta_ci95'][0]:+.3f} to {res[m][met]['delta_ci95'][1]:+.3f})"
         for met in ["p@5", "ndcg@5", "mrr"]))
-L += ["", "Caveats: one judge (the author); pooled judgements (documents no method retrieved are unjudged); "
-      "queries are hand-written task descriptions (see data/hira_queries.csv), not sampled from real HIRA worksheets."]
-(REPORTS / "hira_eval.md").write_text("\n".join(L), encoding="utf-8")
+if agreement:
+    L += ["", f"## Agreement of AI labels with human labels (n = {agreement['n_rows']} rows judged by both)", "",
+          f"- Exact agreement {agreement['exact_%']}%; within one grade {agreement['within_1_%']}%; "
+          f"relevant (≥1) vs not {agreement['binary_relevant_agree_%']}%; linear-weighted κ = {agreement['weighted_kappa']:.2f}.",
+          f"- Mean grade: human {agreement['mean_human']:.2f}, AI {agreement['mean_llm']:.2f}.",
+          f"- Confusion (rows = human 0/1/2, cols = AI 0/1/2): {agreement['confusion_human_rows_llm_cols']}",
+          "- The AI judge saw only the query and narrative text (not the method mapping, not the human labels)."]
+judge_note = ("one human judge (the author)" if args.judge == "human" else
+              "a single AI judge; its agreement with the human judge is reported above and is the basis for trusting it")
+L += ["", f"Caveats: {judge_note}; pooled judgements (documents no method retrieved are unjudged); "
+      "queries are task descriptions drafted with AI assistance and reviewed by the author (data/hira_queries.csv), "
+      "not sampled from real HIRA worksheets."]
+(REPORTS / f"hira_eval{SFX}.md").write_text("\n".join(L), encoding="utf-8")
 print("\n".join(L))
