@@ -87,9 +87,12 @@ with T["Overview"]:
 **What is here**
 - **Incident Auto-Coder** – classifies a free-text incident description into an OIICS event type, with
   confidence and a human-review flag.
+- **Your Reports** – upload a CSV/Excel of your own incident or near-miss reports to code and search them
+  (processed in memory only).
 - **Risk Matrix** – sector × event-type likelihood and severity derived from 1.55 M OSHA recordable cases.
 - **HIRA Assistant** – finds past severe-injury reports similar to a planned task as prompts for hazard identification.
 - **Model Performance** – how each model was evaluated, with confidence intervals and limitations.
+- **Incident Explorer** – filter the 106,752 severe-injury reports by sector, event type and keyword.
 
 **Status:** validated prototype (offline evaluation on held-out years). Not deployed in any workplace.
 """)
