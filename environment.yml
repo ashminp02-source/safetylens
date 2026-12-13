@@ -17,4 +17,5 @@ dependencies:
   - pip:
       - plotly>=5.18
       - streamlit>=1.32
+      - psutil
       - pytest>=8.0

@@ -55,3 +55,16 @@ def predict_bert(bundle, text: str, classes: list[str]) -> pd.DataFrame:
     out = pd.DataFrame({"division": classes, "probability": p})
     out["name"] = out["division"].map(EVENT_DIVISIONS)
     return out.sort_values("probability", ascending=False).reset_index(drop=True)
+
+
+def predict_bert_batch(bundle, texts: list[str], batch_size: int = 64, max_length: int = 128) -> np.ndarray:
+    """Class probabilities (n x classes, model's label order) for many texts."""
+    import torch
+    tok, model, device = bundle
+    out = []
+    with torch.no_grad():
+        for i in range(0, len(texts), batch_size):
+            enc = tok(list(texts[i:i + batch_size]), truncation=True, max_length=max_length,
+                      padding=True, return_tensors="pt").to(device)
+            out.append(torch.softmax(model(**enc).logits.float(), dim=-1).cpu().numpy())
+    return np.concatenate(out) if out else np.zeros((0, model.config.num_labels))

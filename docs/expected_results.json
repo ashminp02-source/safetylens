@@ -1,0 +1,163 @@
+{
+ "note": "Headline results as recorded in docs/phase_log.md. scripts/reproduce.py --check and tests/test_results.py compare reports/*.json to these values.",
+ "checks": [
+  {
+   "file": "prepare_log.json",
+   "keys": [
+    "final_records"
+   ],
+   "value": 105995,
+   "tol": 0,
+   "what": "SIR records after cleaning"
+  },
+  {
+   "file": "prepare_log.json",
+   "keys": [
+    "split_test"
+   ],
+   "value": 18533,
+   "tol": 0,
+   "what": "test reports 2024-25"
+  },
+  {
+   "file": "baseline_metrics.json",
+   "keys": [
+    "keyword_rules",
+    "macro_f1"
+   ],
+   "value": 0.57,
+   "tol": 0.002,
+   "what": "keyword rules macro-F1"
+  },
+  {
+   "file": "baseline_metrics.json",
+   "keys": [
+    "tfidf_logreg",
+    "macro_f1"
+   ],
+   "value": 0.86,
+   "tol": 0.002,
+   "what": "TF-IDF original labels macro-F1"
+  },
+  {
+   "file": "baseline_harmonised_metrics.json",
+   "keys": [
+    "tfidf_logreg",
+    "macro_f1"
+   ],
+   "value": 0.894,
+   "tol": 0.002,
+   "what": "TF-IDF harmonised macro-F1"
+  },
+  {
+   "file": "baseline_harmonised_metrics.json",
+   "keys": [
+    "tfidf_logreg",
+    "accuracy"
+   ],
+   "value": 0.939,
+   "tol": 0.002,
+   "what": "TF-IDF harmonised accuracy"
+  },
+  {
+   "file": "distilbert_harmonised_metrics.json",
+   "keys": [
+    "macro_f1"
+   ],
+   "value": 0.92,
+   "tol": 0.01,
+   "what": "DistilBERT macro-F1 (GPU retraining varies)"
+  },
+  {
+   "file": "distilbert_harmonised_metrics.json",
+   "keys": [
+    "accuracy"
+   ],
+   "value": 0.955,
+   "tol": 0.01,
+   "what": "DistilBERT accuracy"
+  },
+  {
+   "file": "model_comparison.json",
+   "keys": [
+    "paired_bootstrap",
+    "delta_macro_f1"
+   ],
+   "value": 0.026,
+   "tol": 0.01,
+   "what": "DistilBERT - TF-IDF macro-F1"
+  },
+  {
+   "file": "transfer_ita.json",
+   "keys": [
+    "preparation",
+    "eligible_cases"
+   ],
+   "value": 1437368,
+   "tol": 0,
+   "what": "ITA cases scored"
+  },
+  {
+   "file": "transfer_ita.json",
+   "keys": [
+    "tfidf_all_cases_what_happened",
+    "kappa"
+   ],
+   "value": 0.684,
+   "tol": 0.002,
+   "what": "ITA kappa, TF-IDF all cases"
+  },
+  {
+   "file": "transfer_ita.json",
+   "keys": [
+    "bert_sample_text_full",
+    "kappa"
+   ],
+   "value": 0.742,
+   "tol": 0.01,
+   "what": "ITA kappa, DistilBERT full text"
+  },
+  {
+   "file": "risk_matrix_log.json",
+   "keys": [
+    "cases_used"
+   ],
+   "value": 1548250,
+   "tol": 0,
+   "what": "ITA cases in risk matrix"
+  },
+  {
+   "file": "risk_matrix_log.json",
+   "keys": [
+    "cases_without_usable_event_code_%"
+   ],
+   "value": 7.9,
+   "tol": 0.05,
+   "what": "uncoded share %"
+  },
+  {
+   "file": "hira_eval_llm.json",
+   "keys": [
+    "results",
+    "hybrid",
+    "p@5",
+    "mean"
+   ],
+   "value": 0.919,
+   "tol": 0.002,
+   "what": "HIRA hybrid P@5 (AI-judged)"
+  },
+  {
+   "file": "hira_eval_llm.json",
+   "keys": [
+    "results",
+    "tfidf",
+    "p@5",
+    "mean"
+   ],
+   "value": 0.781,
+   "tol": 0.002,
+   "what": "HIRA TF-IDF P@5 (AI-judged)"
+  }
+ ]
+}

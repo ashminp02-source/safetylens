@@ -1,0 +1,31 @@
+id,kind,text,expected_div,rule_note
+X01,regional,Worker fell from bamboo scaffolding while plastering the third floor wall and fractured his leg.,4,fall to lower level
+X02,regional,Labourer's hand was caught in the rotating kiln girth gear while greasing and two fingers were crushed.,6,caught in running equipment
+X03,regional,Hot clinker spilled from the cooler chute and burned the helper's legs.,5,contact with hot material = exposure to temperature extremes
+X04,regional,Molten metal splashed from the ladle during tapping and burned the operator's arm.,5,exposure to temperature extremes
+X05,regional,Dumper reversing in the mine pit ran over a helper standing behind it.,2,pedestrian struck by vehicle
+X06,regional,Fitter received an electric shock while repairing the welding machine cable.,5,exposure to electricity
+X07,regional,Gas cylinder burst in the store room and the explosion injured two workers.,3,explosion
+X08,regional,Worker became unconscious inside the effluent tank due to hydrogen sulphide gas.,5,inhalation of harmful substance
+X09,regional,Contract worker slipped on oil near the press shop and fractured his wrist.,4,slip and fall on same level
+X10,regional,Loader lifted a 50 kg cement bag and felt sharp pain in his lower back.,7,overexertion in lifting
+X11,regional,Steel plate fell from the EOT crane hook and struck the rigger's foot.,6,struck by falling object
+X12,regional,Fire broke out in the coal mill bag filter and the operator suffered burns.,3,fire
+X13,regional,Worker fell into an open drain at night while walking to the canteen.,4,fall to lower level
+X14,regional,Tractor trolley overturned on the plant road and the driver was injured.,2,vehicle overturn
+X15,regional,Bitten by a stray dog near the factory gate while on duty.,6,animal bite = division 6 under harmonised (2024+) coding
+X16,negation,No fall occurred; the employee's hand was caught between the conveyor belt and roller.,6,caught in running equipment
+X17,negation,Employee was not wearing gloves; finger was cut by a box cutter.,6,struck/cut by handheld object
+X18,negation,The truck was parked and switched off when the mechanic's hand was crushed by the hood.,6,not a transportation incident (vehicle not in motion)
+X19,negation,The forklift was not involved; the worker strained his shoulder lifting a pallet by hand.,7,overexertion in lifting
+X20,short,Fell off roof.,4,fall to lower level
+X21,short,Finger amputated in press.,6,caught in equipment
+X22,short,Chemical burn to eyes.,5,exposure to caustic substance
+X23,short,Back strain lifting.,7,overexertion in lifting
+X24,short,Struck by car.,2,pedestrian struck by vehicle
+X25,short,Assaulted by customer.,1,intentional injury by person
+X26,informal,employee slipd on ice in parkng lot and broke arm,4,slip and fall on same level
+X27,informal,guy got his hand stuck in mixer lost 2 fingers,6,caught in running equipment
+X28,multi_event,Worker fell from the ladder after receiving an electric shock from the overhead line.,5,OIICS: fall initiated by electric shock is coded to electricity
+X29,multi_event,The van collided with a gas tank causing an explosion that burned the driver.,2,OIICS: transportation incidents take precedence
+X30,multi_event,Employee was struck by a falling tree branch while trimming.,6,struck by falling object

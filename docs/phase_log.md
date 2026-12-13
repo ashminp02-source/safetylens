@@ -166,7 +166,17 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   merges comma variants of OSHA titles ("Machinery, unspecified" / "Machinery unspecified").
 - Known display limits: "Other" sector dominates count-based views (it is the largest group); SIR
   `amputation` flag (any amputation reported) can exceed the share of reports whose primary nature code is amputation.
-## Phase 9 – Testing & evaluation: PENDING
+## Phase 9 – Testing & evaluation: IN PROGRESS
+- `scripts/robustness.py`: 5,000 test reports re-scored after typos (5%/15% of words), truncation (first
+  12 words / first sentence), lower case without punctuation, British/Indian vocabulary
+  (`src/safetylens/perturb.py`); paired bootstrap of Δ macro-F1, flip rate, auto-code share at 0.9.
+  Plus `data/challenge_set.csv`: 30 hand-written narratives (Indian plant context, negations, short,
+  informal, OIICS multi-event rules) – expected codes drafted with AI assistance, author review pending.
+- `scripts/benchmark.py`: latency (single/batch), size, memory for both coders and HIRA search.
+- `scripts/reproduce.py`: all steps in order from raw data + `--check` of 16 headline numbers against
+  `docs/expected_results.json`; `tests/test_results.py` runs the same check on the committed reports.
+  Committed reports: 16/16 match.
+- Results: pending the author's run on the laptop.
 ## Phase 10 – Report, repo, demo: PENDING
 
 ### O4 note – human relevance labels
