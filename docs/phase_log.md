@@ -171,7 +171,7 @@ Downloaded 12-12-2026 (`python scripts/inspect_data.py`):
   12 words / first sentence), lower case without punctuation, British/Indian vocabulary
   (`src/safetylens/perturb.py`); paired bootstrap of Δ macro-F1, flip rate, auto-code share at 0.9.
   Plus `data/challenge_set.csv`: 30 hand-written narratives (Indian plant context, negations, short,
-  informal, OIICS multi-event rules) – expected codes drafted with AI assistance, author review pending.
+  informal, OIICS multi-event rules) – expected codes drafted with AI assistance; reviewed by the author 2026-12-13, accepted without changes.
 - `scripts/benchmark.py`: latency (single/batch), size, memory for both coders and HIRA search.
 - `scripts/reproduce.py`: all steps in order from raw data + `--check` of 16 headline numbers against
   `docs/expected_results.json`; `tests/test_results.py` runs the same check on the committed reports.

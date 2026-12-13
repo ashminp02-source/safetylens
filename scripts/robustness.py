@@ -7,7 +7,7 @@ that flip, and the auto-code share/accuracy at the 0.9 review threshold.
 
 Part B – challenge set (data/challenge_set.csv, 30 short narratives written for this test: Indian
 plant context, negations, very short and informal reports, OIICS multi-event precedence rules).
-Expected codes were drafted with AI assistance from OIICS rules and must be reviewed by the author.
+Expected codes were drafted with AI assistance from OIICS rules and reviewed by the author (no changes).
 It is a qualitative probe, not a benchmark: 30 items give a very wide confidence interval.
 
 Nothing here is used to change or select a model.
@@ -152,7 +152,7 @@ challenge = {m: {"correct": int(ch[f"{m} correct"].sum()), "n": len(ch),
 # ------------------------------------------------------------------ outputs
 out = {"n_test_sample": len(test), "seed": args.seed, "review_threshold": REVIEW_THRESHOLD,
        "perturbations": results, "challenge_set": challenge,
-       "note": "Challenge-set expected codes drafted with AI assistance from OIICS rules; author review required."}
+       "note": "Challenge-set expected codes drafted with AI assistance from OIICS rules; reviewed by the author (no changes)."}
 (REPORTS / "robustness.json").write_text(json.dumps(out, indent=2))
 
 tab = pd.DataFrame(rows)
@@ -200,7 +200,7 @@ Notes
 
 ## B. Challenge set (30 hand-written narratives)
 
-Expected codes drafted with AI assistance from OIICS rules; **author review required**. 30 items are a
+Expected codes drafted with AI assistance from OIICS rules and reviewed by the author (accepted without changes). 30 items are a
 qualitative probe only – a 95% CI on 30 items is roughly ±15 percentage points.
 {chr(10).join(chl)}
 
