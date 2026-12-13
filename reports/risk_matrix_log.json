@@ -1,0 +1,15 @@
+{
+  "raw_cases": 1579583,
+  "excluded_no_data_year": 0,
+  "excluded_incident_year_not_data_year": 1505,
+  "excluded_duplicate_case": 15944,
+  "excluded_implausible_hours": 13884,
+  "cases_used": 1548250,
+  "cases_without_usable_event_code_%": 0.0,
+  "units_establishment_years": 154077,
+  "units_with_inconsistent_hours": 0,
+  "300A_estabs_100plus_zero_case_share_%": 11.2,
+  "300A_estabs_100plus_zero_case_hours_share_%": 1.6,
+  "units_matched_to_300A": 101130,
+  "case_detail_cases_vs_300A_recordables_matched_%": 94.0
+}
