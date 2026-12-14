@@ -1,4 +1,4 @@
-# Phase 2 – Problem statement, scope and objectives (DRAFT for review)
+# Problem statement, scope and objectives
 
 All numbers below come from `reports/data_quality.md` (run 12-12-2026 on the downloaded OSHA files).
 Targets in section 5 are **acceptance criteria set before modelling**, not results.
