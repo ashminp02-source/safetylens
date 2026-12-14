@@ -1,5 +1,5 @@
 {
- "note": "Headline results as recorded in docs/phase_log.md. scripts/reproduce.py --check and tests/test_results.py compare reports/*.json to these values.",
+ "note": "Headline results. scripts/reproduce.py --check and tests/test_results.py compare reports/*.json to these values.",
  "checks": [
   {
    "file": "prepare_log.json",

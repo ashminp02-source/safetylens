@@ -271,4 +271,4 @@ python scripts/reproduce.py --list      # steps
 python scripts/reproduce.py             # all steps from data/raw (DistilBERT training only with --with-bert-training)
 python scripts/reproduce.py --check     # compare reports with docs/expected_results.json
 ```
-Detailed per-phase record: `docs/phase_log.md`. Reports: `reports/*.md`.
+Reports: `reports/*.md`.

@@ -29,7 +29,7 @@ built on open OSHA injury records.
 - **Frequent ≠ severe**: overexertion causes 42% of days away; transportation causes 46% of deaths.
   A single days-away risk score under-ranks fatal hazards.
 
-Full write-up: [`docs/report.md`](docs/report.md). Phase-by-phase record: [`docs/phase_log.md`](docs/phase_log.md).
+Full write-up: [`docs/report.md`](docs/report.md).
 
 ## Quick start
 Windows / Anaconda (compiled packages from conda avoid Smart App Control blocking pip-built DLLs):
@@ -72,7 +72,7 @@ confidential or personal data to the public online demo.
 ```
 app/            Streamlit dashboard (streamlit_app.py) and relevance-judging app (judge_app.py)
 data/           Raw/processed data (not committed), HIRA queries, robustness challenge set
-docs/           Report, phase log, architecture, interview prep, case studies, demo script
+docs/           Report, architecture, case studies
 models/         Trained models (not committed)
 reports/        Metrics (JSON/MD), figures, evaluation files
 scripts/        Pipeline: prepare → train → evaluate → risk matrix → HIRA → robustness → benchmark
